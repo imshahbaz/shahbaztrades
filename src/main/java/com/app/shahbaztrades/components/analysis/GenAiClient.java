@@ -94,6 +94,11 @@ public class GenAiClient {
         // 3. Initialize or retrieve the SDK Client wrapper using specific v1.57.0 components
         Client client = clientCache.computeIfAbsent(apiKey, key -> Client.builder()
                 .apiKey(key)
+                .httpOptions(
+                        HttpOptions.builder()
+                                .apiVersion("v1beta")
+                                .build()
+                )
                 .build());
 
         // 4. Set model configurations matching parameters precisely
