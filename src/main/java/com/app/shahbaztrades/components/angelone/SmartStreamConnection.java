@@ -4,11 +4,7 @@ import com.app.shahbaztrades.exceptions.BadRequestException;
 import com.app.shahbaztrades.service.BrokerSession;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import jakarta.annotation.PreDestroy;
-import jakarta.websocket.ClientEndpointConfig;
-import jakarta.websocket.CloseReason;
-import jakarta.websocket.Endpoint;
-import jakarta.websocket.EndpointConfig;
-import jakarta.websocket.Session;
+import jakarta.websocket.*;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.tyrus.client.ClientManager;
 import org.glassfish.tyrus.client.ClientProperties;
@@ -97,7 +93,9 @@ public class SmartStreamConnection {
         return reconnectAttempts.get();
     }
 
-    /** No-op if already connected or the broker session has no JWT yet. */
+    /**
+     * No-op if already connected or the broker session has no JWT yet.
+     */
     public void connect(Listener tickListener) {
         if (connected.get() || brokerSession.jwtToken() == null) return;
 
@@ -197,12 +195,16 @@ public class SmartStreamConnection {
         SmartStreamTickDecoder.decode(frame).ifPresent(local::onTick);
     }
 
-    /** Callbacks into whatever is consuming the stream. */
+    /**
+     * Callbacks into whatever is consuming the stream.
+     */
     public interface Listener {
 
         void onTick(SmartStreamTickDecoder.Tick tick);
 
-        /** Fired after a reconnect only, so subscriptions lost with the old session can be replayed. */
+        /**
+         * Fired after a reconnect only, so subscriptions lost with the old session can be replayed.
+         */
         void onReconnected();
     }
 

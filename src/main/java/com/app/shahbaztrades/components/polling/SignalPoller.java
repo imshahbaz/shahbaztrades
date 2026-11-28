@@ -14,9 +14,13 @@ public interface SignalPoller {
 
     PollerType getType();
 
-    /** @param now the current IST time, truncated to the minute. */
+    /**
+     * @param now the current IST time, truncated to the minute.
+     */
     boolean firesAt(LocalTime now);
 
-    /** Fetches signals and publishes them. Implementations contain their own failure handling. */
+    /**
+     * Fetches signals and publishes them. Implementations contain their own failure handling.
+     */
     void poll(String strategyName);
 }

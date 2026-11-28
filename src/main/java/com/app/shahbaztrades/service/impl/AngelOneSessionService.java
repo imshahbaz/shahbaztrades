@@ -29,7 +29,9 @@ public class AngelOneSessionService implements BrokerSession {
     private final SmartApiFeignClient smartApiFeignClient;
     private final AngelOneLoginDataRedisRepo<AngelOneLoginResponse.LoginData> angelOneLoginDataRedisRepo;
 
-    /** Held in memory for the session; re-established on startup and whenever the broker rejects them. */
+    /**
+     * Held in memory for the session; re-established on startup and whenever the broker rejects them.
+     */
     private volatile String jwtToken;
     private volatile String feedToken;
 

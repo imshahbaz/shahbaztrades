@@ -17,7 +17,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** The two-tier token cache: in-process in front of Redis. */
+/**
+ * The two-tier token cache: in-process in front of Redis.
+ */
 @ExtendWith(MockitoExtension.class)
 class RupeezyTokenStoreTest {
 

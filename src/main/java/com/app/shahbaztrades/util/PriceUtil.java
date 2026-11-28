@@ -6,7 +6,9 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Exchange price mechanics. Static because the tick bands are set by the exchange, not by us. */
+/**
+ * Exchange price mechanics. Static because the tick bands are set by the exchange, not by us.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PriceUtil {
 

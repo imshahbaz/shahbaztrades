@@ -23,18 +23,9 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ChartInkServiceImplTest {
@@ -66,7 +57,9 @@ class ChartInkServiceImplTest {
                 .requiredMargin(new BigDecimal(required)).rupeezyMargin(new BigDecimal(rupeezy)).build();
     }
 
-    /** Epoch seconds for a given IST wall-clock time on the current trading day. */
+    /**
+     * Epoch seconds for a given IST wall-clock time on the current trading day.
+     */
     private long istEpoch(int hour, int minute) {
         return ZonedDateTime.of(DateUtil.getTodayDate(), java.time.LocalTime.of(hour, minute),
                 ZoneId.of("Asia/Kolkata")).toEpochSecond();
@@ -178,8 +171,8 @@ class ChartInkServiceImplTest {
         stubStrategy();
         when(chartinkClient.fetchCsrfToken()).thenReturn("xsrf-1");
         when(chartinkClient.fetchBackTestData(anyString(), anyMap())).thenReturn(String.format("""
-                {"metaData":[{"tradeTimes":[%d,%d]}],
-                 "aggregatedStockList":[["TCS","3200","1.2","INFY","1500","0.8"],["WIPRO","400","2.0"]]}""",
+                        {"metaData":[{"tradeTimes":[%d,%d]}],
+                         "aggregatedStockList":[["TCS","3200","1.2","INFY","1500","0.8"],["WIPRO","400","2.0"]]}""",
                 istEpoch(9, 45), istEpoch(10, 0)));
 
         var signals = service.fetchBacktestData("RSI15MIN");
@@ -197,7 +190,7 @@ class ChartInkServiceImplTest {
         stubStrategy();
         when(chartinkClient.fetchCsrfToken()).thenReturn("xsrf-1");
         when(chartinkClient.fetchBackTestData(anyString(), anyMap())).thenReturn(String.format("""
-                {"metaData":[{"tradeTimes":[%d]}],"aggregatedStockList":[["TCS","3200","1.2"]]}""",
+                        {"metaData":[{"tradeTimes":[%d]}],"aggregatedStockList":[["TCS","3200","1.2"]]}""",
                 istEpoch(11, 30) * 1000L));
 
         var signals = service.fetchBacktestData("RSI15MIN");
@@ -220,8 +213,8 @@ class ChartInkServiceImplTest {
         stubStrategy();
         when(chartinkClient.fetchCsrfToken()).thenReturn("xsrf-1");
         when(chartinkClient.fetchBackTestData(anyString(), anyMap())).thenReturn(String.format("""
-                {"metaData":[{"tradeTimes":[%d,%d]}],
-                 "aggregatedStockList":[["TCS","3200","1.2"],["UNKNOWN","1","1"]]}""",
+                        {"metaData":[{"tradeTimes":[%d,%d]}],
+                         "aggregatedStockList":[["TCS","3200","1.2"],["UNKNOWN","1","1"]]}""",
                 istEpoch(9, 45), istEpoch(10, 0)));
         when(marginService.getMarginCache()).thenReturn(Map.of("TCS", margin("TCS", "4.5", "4.0")));
 
@@ -254,8 +247,8 @@ class ChartInkServiceImplTest {
         long yesterday = istEpoch(9, 45) - java.time.Duration.ofDays(1).toSeconds();
         when(chartinkClient.fetchCsrfToken()).thenReturn("xsrf-1");
         when(chartinkClient.fetchBackTestData(anyString(), anyMap())).thenReturn(String.format("""
-                {"metaData":[{"tradeTimes":[%d,%d]}],
-                 "aggregatedStockList":[["TCS","3200","1.2"],["TCS","3200","1.2"]]}""",
+                        {"metaData":[{"tradeTimes":[%d,%d]}],
+                         "aggregatedStockList":[["TCS","3200","1.2"],["TCS","3200","1.2"]]}""",
                 yesterday, istEpoch(10, 0)));
         when(marginService.getMarginCache()).thenReturn(Map.of("TCS", margin("TCS", "4.5", "4.0")));
 

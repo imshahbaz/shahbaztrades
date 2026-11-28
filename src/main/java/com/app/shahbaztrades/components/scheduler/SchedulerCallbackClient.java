@@ -12,7 +12,9 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.Map;
 
-/** Invokes the callback a scheduled task was registered with. */
+/**
+ * Invokes the callback a scheduled task was registered with.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SchedulerCallbackClient {
 

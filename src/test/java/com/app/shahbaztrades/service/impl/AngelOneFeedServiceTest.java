@@ -3,8 +3,8 @@ package com.app.shahbaztrades.service.impl;
 import com.app.shahbaztrades.components.angelone.SmartStreamConnection;
 import com.app.shahbaztrades.components.angelone.SmartStreamTickDecoder;
 import com.app.shahbaztrades.components.marketdata.TickAggregator;
-import com.app.shahbaztrades.components.strategy.StrategyRegistry;
 import com.app.shahbaztrades.components.observer.MarketTickPipeline;
+import com.app.shahbaztrades.components.strategy.StrategyRegistry;
 import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.model.enums.ExchangeType;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,16 +15,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
-/** Live-price state layered over the websocket transport. */
+/**
+ * Live-price state layered over the websocket transport.
+ */
 @ExtendWith(MockitoExtension.class)
 class AngelOneFeedServiceTest {
 

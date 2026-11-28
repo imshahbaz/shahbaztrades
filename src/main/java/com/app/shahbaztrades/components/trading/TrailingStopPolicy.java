@@ -14,13 +14,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class TrailingStopPolicy {
 
-    /** Profit needed before trailing arms at all, and the level the protective stop is placed at. */
+    /**
+     * Profit needed before trailing arms at all, and the level the protective stop is placed at.
+     */
     private static final double PROFIT_ACTIVATION_MULTIPLIER = 1.004;
-    /** Gain at which a resting stop-loss order is worth placing. */
+    /**
+     * Gain at which a resting stop-loss order is worth placing.
+     */
     private static final double STOP_LOSS_TRIGGER_MULTIPLIER = 1.006;
-    /** Give-back from the peak that closes the position when no ATR is known. */
+    /**
+     * Give-back from the peak that closes the position when no ATR is known.
+     */
     private static final double PEAK_DROP_SQUARE_OFF_MULTIPLIER = 0.994;
-    /** How much of the ATR the price may retrace from the peak before closing. */
+    /**
+     * How much of the ATR the price may retrace from the peak before closing.
+     */
     private static final double ATR_TRAILING_MULTIPLIER = 0.4;
 
     /**
@@ -52,7 +60,9 @@ public class TrailingStopPolicy {
         return StopLossAction.NONE;
     }
 
-    /** Price for the resting stop, tick-aligned so the broker will accept it. */
+    /**
+     * Price for the resting stop, tick-aligned so the broker will accept it.
+     */
     public double stopLossPrice(double buyPrice) {
         return PriceUtil.fixToTick(buyPrice * PROFIT_ACTIVATION_MULTIPLIER);
     }

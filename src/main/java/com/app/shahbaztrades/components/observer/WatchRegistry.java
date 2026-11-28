@@ -25,7 +25,9 @@ import java.util.function.Function;
  */
 public class WatchRegistry<T> {
 
-    /** Fixed pool of locks so memory does not grow with the number of tokens seen. */
+    /**
+     * Fixed pool of locks so memory does not grow with the number of tokens seen.
+     */
     private static final int LOCK_STRIPES = 8192;
 
     private final Cache<String, List<T>> watchCache = new Cache<>();
@@ -83,7 +85,9 @@ public class WatchRegistry<T> {
         }
     }
 
-    /** @return the trades live on this token, empty when there are none. Safe to iterate. */
+    /**
+     * @return the trades live on this token, empty when there are none. Safe to iterate.
+     */
     public List<T> watching(String token) {
         List<T> trades = watchCache.get(token);
         return trades == null ? List.of() : trades;
@@ -98,7 +102,9 @@ public class WatchRegistry<T> {
         return triggered.add(idOf.apply(trade));
     }
 
-    /** Releases the claim once the event has been handled, so later ticks can raise another. */
+    /**
+     * Releases the claim once the event has been handled, so later ticks can raise another.
+     */
     public void release(T trade) {
         triggered.remove(idOf.apply(trade));
     }
@@ -122,7 +128,9 @@ public class WatchRegistry<T> {
         return triggered.size();
     }
 
-    /** @return true if anything was actually discarded, so the caller can log it once. */
+    /**
+     * @return true if anything was actually discarded, so the caller can log it once.
+     */
     public boolean purge() {
         if (watchCache.getActiveKeys().isEmpty()) {
             return false;

@@ -22,7 +22,9 @@ public final class RupeezyMarginParser {
     private static final Pattern MARGIN_PATTERN =
             Pattern.compile("\\{\\\\\"exchange\\\\\":\\\\\"NSE_EQ\\\\\".*?\\\\\"series\\\\\":\\\\\"EQ\\\\\"}");
 
-    /** Adds name and leverage to the pending update for each symbol already present in the map. */
+    /**
+     * Adds name and leverage to the pending update for each symbol already present in the map.
+     */
     public static void addRupeezyMargin(Map<String, Update> map, String html) {
         Matcher matcher = MARGIN_PATTERN.matcher(html);
 

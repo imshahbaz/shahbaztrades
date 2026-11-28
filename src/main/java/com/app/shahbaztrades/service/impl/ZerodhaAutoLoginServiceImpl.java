@@ -19,9 +19,9 @@ import com.zerodhatech.kiteconnect.kitehttp.exceptions.KiteException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -105,7 +105,9 @@ public class ZerodhaAutoLoginServiceImpl implements ZerodhaAutoLoginService {
         }
     }
 
-    /** Skips the session manager entirely when the user's existing token still works. */
+    /**
+     * Skips the session manager entirely when the user's existing token still works.
+     */
     private void attemptAutoLogin(User user) {
         var userId = user.getUserId();
         try {

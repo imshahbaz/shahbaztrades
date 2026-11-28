@@ -3,7 +3,6 @@ package com.app.shahbaztrades.components.zerodha;
 import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.model.dto.order.TradeOrderRequest;
 import com.app.shahbaztrades.model.enums.BrokerType;
-import com.app.shahbaztrades.components.zerodha.ZerodhaClientFactory;
 import com.zerodhatech.kiteconnect.KiteConnect;
 import com.zerodhatech.kiteconnect.kitehttp.exceptions.KiteException;
 import com.zerodhatech.kiteconnect.utils.Constants;
@@ -21,14 +20,10 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ZerodhaOrderRouterTest {
@@ -161,7 +156,6 @@ class ZerodhaOrderRouterTest {
         assertNull(params.getValue().triggerPrice);
         assertEquals(-1, params.getValue().marketProtection);
     }
-
 
 
     // --- reads ------------------------------------------------------------

@@ -1,18 +1,18 @@
 package com.app.shahbaztrades.components.strategy;
 
-import com.app.shahbaztrades.util.ThreadUtil;
-import com.app.shahbaztrades.util.PriceUtil;
 import com.app.shahbaztrades.components.analysis.TechnicalMetricsProvider;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.trading.TradeNotifier;
 import com.app.shahbaztrades.model.dto.analysis.TechnicalMetrics;
+import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.model.dto.order.TradeOrderRequest;
 import com.app.shahbaztrades.model.entity.Order;
 import com.app.shahbaztrades.model.enums.ExchangeType;
 import com.app.shahbaztrades.model.enums.OrderStatus;
 import com.app.shahbaztrades.repo.OrderProgressRepository;
-import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.service.MarketFeed;
+import com.app.shahbaztrades.util.PriceUtil;
+import com.app.shahbaztrades.util.ThreadUtil;
 import com.zerodhatech.kiteconnect.utils.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -22,7 +22,9 @@ import java.util.Map;
 @Slf4j
 public abstract class AbstractDailyTradingStrategy implements DailyTradingStrategy {
 
-    /** Pre-open orders fill against an empty book, so the entry is capped just above the last price. */
+    /**
+     * Pre-open orders fill against an empty book, so the entry is capped just above the last price.
+     */
     private static final double PRE_MARKET_LIMIT_MULTIPLIER = 1.02;
     private static final long SUBSCRIBE_SETTLE_MILLIS = 1000;
 
@@ -125,7 +127,9 @@ public abstract class AbstractDailyTradingStrategy implements DailyTradingStrate
         return marketFeed.getLtp(token) instanceof Ltp.Price(double value) ? value : null;
     }
 
-    /** Attaches the symbol's ATR, reusing the run's shared map so one symbol costs one lookup. */
+    /**
+     * Attaches the symbol's ATR, reusing the run's shared map so one symbol costs one lookup.
+     */
     private void updateAtr(Order order, Map<String, TechnicalMetrics> metrics) {
         try {
             var res = metrics.computeIfAbsent(order.getSymbol(), technicalMetricsProvider::atrFor);

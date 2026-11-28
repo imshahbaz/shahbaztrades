@@ -9,7 +9,9 @@ import com.app.shahbaztrades.model.dto.auth.AuthCookieResponse;
  */
 public interface GoogleAuthService {
 
-    /** @param nativeFlow true when the caller already holds an ID token, rather than an auth code. */
+    /**
+     * @param nativeFlow true when the caller already holds an ID token, rather than an auth code.
+     */
     AuthCookieResponse<String> validateGoogleToken(String code, boolean nativeFlow);
 
     AuthCallbackResponse googleAuthCallback(String code, String state);

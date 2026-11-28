@@ -8,7 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
-/** Derives the technical figures a strategy sizes its risk from. */
+/**
+ * Derives the technical figures a strategy sizes its risk from.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor

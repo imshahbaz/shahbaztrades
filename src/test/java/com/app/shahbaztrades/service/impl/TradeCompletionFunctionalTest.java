@@ -1,17 +1,11 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.polling.PollingHelper;
-import com.app.shahbaztrades.components.trading.BrokerMarginPolicyFactory;
-import com.app.shahbaztrades.components.trading.ContinuousTradeExecutor;
-import com.app.shahbaztrades.components.trading.RupeezyMarginPolicy;
-import com.app.shahbaztrades.components.trading.TargetPricePolicy;
-import com.app.shahbaztrades.components.trading.TradeCandidateSelector;
-import com.app.shahbaztrades.components.trading.TradeNotifier;
-import com.app.shahbaztrades.components.trading.ZerodhaMarginPolicy;
-import org.springframework.core.task.support.TaskExecutorAdapter;
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.orderrouting.OrderRoutingStrategy;
+import com.app.shahbaztrades.components.polling.PollingHelper;
+import com.app.shahbaztrades.components.trading.*;
+import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.model.dto.chartink.ChartInkBacktestMarginDto;
 import com.app.shahbaztrades.model.dto.chartink.ChartInkSignalEvent;
 import com.app.shahbaztrades.model.dto.fcm.NotificationRequest;
@@ -23,7 +17,6 @@ import com.app.shahbaztrades.model.dto.strategy.TradeCompletionEvent;
 import com.app.shahbaztrades.model.entity.Margin;
 import com.app.shahbaztrades.model.entity.StrategyOrder;
 import com.app.shahbaztrades.model.enums.BrokerType;
-import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.service.MarketFeed;
 import com.app.shahbaztrades.service.StrategyOrderService;
 import com.app.shahbaztrades.service.StrategyService;
@@ -37,6 +30,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.task.support.TaskExecutorAdapter;
 import org.springframework.stereotype.Component;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -48,9 +42,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -230,7 +222,9 @@ class TradeCompletionFunctionalTest {
 
     // --- fixtures ---------------------------------------------------------
 
-    /** Registers a trade with the real watchdog, mirroring what punchSingleTrade does. */
+    /**
+     * Registers a trade with the real watchdog, mirroring what punchSingleTrade does.
+     */
     private ActiveTrade watchedTrade() {
         var trade = ActiveTrade.builder()
                 .strategyOrderId("s1").userId(USER_ID).symbol("TCS").token(TOKEN)
@@ -248,7 +242,9 @@ class TradeCompletionFunctionalTest {
                 .build();
     }
 
-    /** A signal inside the 15-23 minute maturity window the engine acts on. */
+    /**
+     * A signal inside the 15-23 minute maturity window the engine acts on.
+     */
     private ChartInkBacktestMarginDto maturedSignal() {
         return ChartInkBacktestMarginDto.builder()
                 .marketTime(DateUtil.getCurrentDateTime().minusMinutes(18))
@@ -370,7 +366,9 @@ class TradeCompletionFunctionalTest {
         }
     }
 
-    /** Captures the notifications the engine emits, so assertions read the real published events. */
+    /**
+     * Captures the notifications the engine emits, so assertions read the real published events.
+     */
     @Component
     static class EventRecorder {
         final List<NotificationRequest> notifications = new CopyOnWriteArrayList<>();
@@ -381,7 +379,9 @@ class TradeCompletionFunctionalTest {
         }
     }
 
-    /** A real OrderRoutingStrategy implementation that records calls instead of hitting a broker. */
+    /**
+     * A real OrderRoutingStrategy implementation that records calls instead of hitting a broker.
+     */
     static class RecordingOrderRouter implements OrderRoutingStrategy {
 
         final List<TradeOrderRequest> placed = new CopyOnWriteArrayList<>();

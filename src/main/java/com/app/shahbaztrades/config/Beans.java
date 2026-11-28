@@ -25,9 +25,9 @@ public class Beans {
     }
 
     /**
-      * Primary so that injecting an {@link AsyncTaskExecutor} is unambiguous: the task scheduler
-      * below also implements that interface.
-      */
+     * Primary so that injecting an {@link AsyncTaskExecutor} is unambiguous: the task scheduler
+     * below also implements that interface.
+     */
     @Bean
     @Primary
     public AsyncTaskExecutor taskExecutor() {
