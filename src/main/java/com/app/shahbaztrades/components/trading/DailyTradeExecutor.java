@@ -53,7 +53,9 @@ public class DailyTradeExecutor {
         }
     }
 
-    /** @return true when the position is gone and no longer worth watching. */
+    /**
+     * @return true when the position is gone and no longer worth watching.
+     */
     private boolean isPositionClosed(Order order, double ltp, double peakPrice) {
         if (!order.hasEntryPrice()) {
             log.info("Skipped processing order {} doesn't have entry price for user {} symbol {}",
@@ -84,7 +86,9 @@ public class DailyTradeExecutor {
         return hasNoExitOrder ? placeMarketSellOrder(order) : convertPendingExitToMarket(order);
     }
 
-    /** @return true if the position is closed, false if it must stay watched for a retry. */
+    /**
+     * @return true if the position is closed, false if it must stay watched for a retry.
+     */
     private boolean placeMarketSellOrder(Order order) {
         try {
             var orderRouter = orderRouterFactory.getRouter(order.getBroker());
@@ -103,7 +107,9 @@ public class DailyTradeExecutor {
         }
     }
 
-    /** Turns a resting stop-loss into a market order so the exit actually fills. */
+    /**
+     * Turns a resting stop-loss into a market order so the exit actually fills.
+     */
     private boolean convertPendingExitToMarket(Order order) {
         try {
             var orderRouter = orderRouterFactory.getRouter(order.getBroker());

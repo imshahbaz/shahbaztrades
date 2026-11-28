@@ -10,11 +10,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Covers the security-sensitive and money-sensitive helpers in HelperUtil that
@@ -168,7 +164,9 @@ class HelperUtilSigningTest {
         assertNotNull(AuthUtil.ENCODER);
     }
 
-    /** Builds one escaped JSON blob in the shape the Rupeezy page embeds and the regex expects. */
+    /**
+     * Builds one escaped JSON blob in the shape the Rupeezy page embeds and the regex expects.
+     */
     private String html(String symbol, String leverage, String name) {
         return "{\\\"exchange\\\":\\\"NSE_EQ\\\",\\\"symbol\\\":\\\"" + symbol + "\\\","
                 + "\\\"margin_multiplier\\\":" + leverage + ",\\\"security_desc\\\":\\\"" + name + "\\\","

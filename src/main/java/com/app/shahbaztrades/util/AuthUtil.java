@@ -12,7 +12,9 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 
-/** Credential and session primitives: hashing, secrets, signed state and the auth cookie. */
+/**
+ * Credential and session primitives: hashing, secrets, signed state and the auth cookie.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AuthUtil {
 
@@ -46,7 +48,9 @@ public final class AuthUtil {
         return builder.build().toString();
     }
 
-    /** Signs state handed to a third party so it can be trusted when it comes back. */
+    /**
+     * Signs state handed to a third party so it can be trusted when it comes back.
+     */
     public static String signState(String uuid, String key) {
         try {
             return uuid + "." + HexFormat.of().formatHex(hmac(uuid, key));
@@ -55,7 +59,9 @@ public final class AuthUtil {
         }
     }
 
-    /** @return the original value, or null if the signature is absent, malformed or forged. */
+    /**
+     * @return the original value, or null if the signature is absent, malformed or forged.
+     */
     public static String extractAndVerify(String signedCode, String key) {
         if (signedCode == null || !signedCode.contains(".")) {
             return null;

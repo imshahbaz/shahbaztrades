@@ -1,7 +1,7 @@
 package com.app.shahbaztrades.components.chartink;
 
-import com.app.shahbaztrades.util.HttpUtil;
 import com.app.shahbaztrades.util.Constants;
+import com.app.shahbaztrades.util.HttpUtil;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.springframework.http.MediaType;

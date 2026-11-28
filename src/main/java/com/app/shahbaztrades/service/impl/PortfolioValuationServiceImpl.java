@@ -20,11 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -71,7 +67,9 @@ public class PortfolioValuationServiceImpl implements PortfolioValuationService 
         }
     }
 
-    /** Skips users whose holdings map is empty, rather than loading the whole collection. */
+    /**
+     * Skips users whose holdings map is empty, rather than loading the whole collection.
+     */
     private Query usersHoldingAnything() {
         var criteria = Arrays.stream(BrokerType.values())
                 .map(broker -> Criteria.where(brokerField(broker)).exists(true))

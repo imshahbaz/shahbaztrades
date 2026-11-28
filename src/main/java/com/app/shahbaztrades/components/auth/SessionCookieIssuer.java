@@ -24,7 +24,9 @@ public class SessionCookieIssuer {
         return AuthUtil.createAuthCookie(token, SESSION_MAX_AGE_SECONDS, isProduction());
     }
 
-    /** A max-age of -1 tells the browser to drop the cookie immediately. */
+    /**
+     * A max-age of -1 tells the browser to drop the cookie immediately.
+     */
     public String expire() {
         return AuthUtil.createAuthCookie("", -1, isProduction());
     }

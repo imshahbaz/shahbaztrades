@@ -1,7 +1,7 @@
 package com.app.shahbaztrades.components.analysis;
 
-import com.app.shahbaztrades.util.HttpUtil;
 import com.app.shahbaztrades.model.dto.analysis.TradingViewNewsResponse;
+import com.app.shahbaztrades.util.HttpUtil;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -10,13 +10,17 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 
-/** Reads TradingView's public news feed. A bean, so callers can stand it in for a stub. */
+/**
+ * Reads TradingView's public news feed. A bean, so callers can stand it in for a stub.
+ */
 @Component
 public class TradingViewClient {
 
     private static final String NEWS_ENDPOINT = "https://news-mediator.tradingview.com/public/news-flow/v2/news";
 
-    /** @return the feed payload, or null if TradingView answered with a non-2xx status. */
+    /**
+     * @return the feed payload, or null if TradingView answered with a non-2xx status.
+     */
     public TradingViewNewsResponse getStockNews(String symbol) {
         URI uri = UriComponentsBuilder.fromUriString(NEWS_ENDPOINT)
                 .queryParam("client", "chart").queryParam("user_prostatus", "non_pro")

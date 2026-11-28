@@ -1,9 +1,9 @@
 package com.app.shahbaztrades.model.dto;
 
-import com.app.shahbaztrades.util.AuthUtil;
 import com.app.shahbaztrades.model.entity.User;
 import com.app.shahbaztrades.model.enums.UserRole;
 import com.app.shahbaztrades.model.enums.UserTheme;
+import com.app.shahbaztrades.util.AuthUtil;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

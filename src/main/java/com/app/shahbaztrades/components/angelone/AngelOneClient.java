@@ -1,10 +1,10 @@
 package com.app.shahbaztrades.components.angelone;
 
-import com.app.shahbaztrades.util.HttpUtil;
 import com.app.shahbaztrades.model.dto.angelone.MinimalInstrument;
 import com.app.shahbaztrades.model.dto.angelone.websocket.AngelOneLoginResponse;
 import com.app.shahbaztrades.model.entity.Margin;
 import com.app.shahbaztrades.model.entity.ServerConfigurations;
+import com.app.shahbaztrades.util.HttpUtil;
 import com.app.shahbaztrades.util.TotpUtil;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;

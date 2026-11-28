@@ -10,9 +10,13 @@ public interface BrokerAuthService {
 
     BrokerType getBrokerType();
 
-    /** Drops stored credentials, forcing a fresh login. */
+    /**
+     * Drops stored credentials, forcing a fresh login.
+     */
     void revokeAuth(long userId);
 
-    /** Whether this broker can be logged in unattended, or the user must do it themselves. */
+    /**
+     * Whether this broker can be logged in unattended, or the user must do it themselves.
+     */
     boolean supportsAutoLogin();
 }

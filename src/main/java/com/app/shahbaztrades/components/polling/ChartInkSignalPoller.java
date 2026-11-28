@@ -15,7 +15,9 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Set;
 
-/** Pulls signals from ChartInk's screener, which lags the bar close by 20 minutes. */
+/**
+ * Pulls signals from ChartInk's screener, which lags the bar close by 20 minutes.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor

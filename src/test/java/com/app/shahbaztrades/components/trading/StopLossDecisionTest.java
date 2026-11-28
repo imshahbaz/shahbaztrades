@@ -1,11 +1,13 @@
 package com.app.shahbaztrades.components.trading;
 
+import com.app.shahbaztrades.components.trading.TrailingStopPolicy.StopLossAction;
 import org.junit.jupiter.api.Test;
 
-import com.app.shahbaztrades.components.trading.TrailingStopPolicy.StopLossAction;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Covers the pure stop-loss/ATR decision logic in TrailingStopPolicy. */
+/**
+ * Covers the pure stop-loss/ATR decision logic in TrailingStopPolicy.
+ */
 class StopLossDecisionTest {
 
     private final TrailingStopPolicy policy = new TrailingStopPolicy();

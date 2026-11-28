@@ -20,7 +20,9 @@ public class ZerodhaMarginPolicy implements BrokerMarginPolicy {
         return margin.getRequiredMargin();
     }
 
-    /** Zerodha's MTF leverage is flat across the list, so the screener's own order is kept. */
+    /**
+     * Zerodha's MTF leverage is flat across the list, so the screener's own order is kept.
+     */
     @Override
     public List<Margin> rankCandidates(List<Margin> candidates) {
         return candidates;

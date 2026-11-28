@@ -7,13 +7,13 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class TechnicalAnalysisUtilTest {
 
-    /** Builds n daily candles with a constant true range of {@code range} around {@code base}. */
+    /**
+     * Builds n daily candles with a constant true range of {@code range} around {@code base}.
+     */
     private List<Candle> series(int n, double base, double range) {
         List<Candle> data = new ArrayList<>(n);
         LocalDate day = LocalDate.of(2026, 1, 1);

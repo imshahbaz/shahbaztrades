@@ -1,5 +1,7 @@
 package com.app.shahbaztrades.service.impl;
 
+import com.app.shahbaztrades.components.trading.BrokerMarginPolicyFactory;
+import com.app.shahbaztrades.components.trading.ZerodhaMarginPolicy;
 import com.app.shahbaztrades.exceptions.BadRequestException;
 import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.model.dto.UserDto;
@@ -10,10 +12,8 @@ import com.app.shahbaztrades.model.entity.Margin;
 import com.app.shahbaztrades.model.enums.BrokerType;
 import com.app.shahbaztrades.repo.HoldingsRepo;
 import com.app.shahbaztrades.repo.redis.HoldingsDataRedisRepo;
-import com.app.shahbaztrades.components.trading.BrokerMarginPolicyFactory;
-import com.app.shahbaztrades.components.trading.ZerodhaMarginPolicy;
-import com.app.shahbaztrades.service.MarketDataQuery;
 import com.app.shahbaztrades.service.MarginService;
+import com.app.shahbaztrades.service.MarketDataQuery;
 import com.mongodb.client.result.UpdateResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,14 +31,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class HoldingsServiceImplTest {
@@ -59,7 +55,9 @@ class HoldingsServiceImplTest {
 
     private HoldingsServiceImpl service;
 
-    /** Zerodha's real policy: leverage comes from the requiredMargin field. */
+    /**
+     * Zerodha's real policy: leverage comes from the requiredMargin field.
+     */
     private void stubZerodhaMarginPolicy() {
         when(brokerMarginPolicyFactory.getPolicy(BrokerType.ZERODHA)).thenReturn(new ZerodhaMarginPolicy());
     }

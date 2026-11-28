@@ -29,7 +29,9 @@ public class BarSeriesStore {
     private final ConcurrentHashMap<String, BarSeries> tokenSeriesMap = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, ReentrantLock> tokenLocks = new ConcurrentHashMap<>();
 
-    /** A detached copy of the token's bars, safe to read while ticks keep arriving. */
+    /**
+     * A detached copy of the token's bars, safe to read while ticks keep arriving.
+     */
     public BarSeries snapshot(String token) {
         ReentrantLock lock = lockFor(token);
         lock.lock();
@@ -45,7 +47,9 @@ public class BarSeriesStore {
         }
     }
 
-    /** Seeds a series from history. Candle timestamps are bar starts, so each end is one period later. */
+    /**
+     * Seeds a series from history. Candle timestamps are bar starts, so each end is one period later.
+     */
     public void appendHistory(String token, List<Candle> candles) {
         BarSeries series = seriesFor(token);
         ReentrantLock lock = lockFor(token);
@@ -60,7 +64,9 @@ public class BarSeriesStore {
         }
     }
 
-    /** Folds a tick into the bar ending at {@code barEndTime}, opening that bar if it is the first. */
+    /**
+     * Folds a tick into the bar ending at {@code barEndTime}, opening that bar if it is the first.
+     */
     public void applyTick(String token, double ltp, Instant barEndTime) {
         BarSeries series = seriesFor(token);
         ReentrantLock lock = lockFor(token);

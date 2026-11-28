@@ -1,13 +1,13 @@
 package com.app.shahbaztrades.components.strategy.impl;
 
+import com.app.shahbaztrades.components.analysis.TechnicalMetricsProvider;
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.orderrouting.OrderRoutingStrategy;
-import com.app.shahbaztrades.components.analysis.TechnicalMetricsProvider;
 import com.app.shahbaztrades.components.trading.TargetPricePolicy;
 import com.app.shahbaztrades.components.trading.TradeNotifier;
-import com.app.shahbaztrades.repo.OrderProgressRepository;
 import com.app.shahbaztrades.model.dto.analysis.TechnicalMetrics;
+import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.model.dto.market.Candle;
 import com.app.shahbaztrades.model.dto.order.ActiveMtfTrade;
 import com.app.shahbaztrades.model.dto.order.TradeOrderRequest;
@@ -17,7 +17,7 @@ import com.app.shahbaztrades.model.entity.Order;
 import com.app.shahbaztrades.model.enums.BrokerType;
 import com.app.shahbaztrades.model.enums.ExchangeType;
 import com.app.shahbaztrades.model.enums.OrderStatus;
-import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
+import com.app.shahbaztrades.repo.OrderProgressRepository;
 import com.app.shahbaztrades.service.MarketFeed;
 import com.app.shahbaztrades.util.DateUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,18 +37,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class DailyTradingStrategyTest {
@@ -78,7 +69,7 @@ class DailyTradingStrategyTest {
     @BeforeEach
     void setUp() {
         targetProfit = new TargetProfitStrategy(orderProgressRepository, tradeNotifier,
-                orderRouterFactory, marketFeed, technicalMetricsProvider,new TargetPricePolicy());
+                orderRouterFactory, marketFeed, technicalMetricsProvider, new TargetPricePolicy());
         trailingProfit = new TrailingProfitStrategy(orderProgressRepository, tradeNotifier,
                 orderRouterFactory, marketFeed, technicalMetricsProvider, tradeWatchdog);
         lenient().when(orderRouterFactory.getRouter(BrokerType.ZERODHA)).thenReturn(orderRouter);

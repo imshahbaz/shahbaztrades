@@ -15,7 +15,9 @@ public interface BrokerMarginPolicy {
 
     BrokerType getBrokerType();
 
-    /** The leverage multiplier this broker grants on the stock, or null when it will not fund it. */
+    /**
+     * The leverage multiplier this broker grants on the stock, or null when it will not fund it.
+     */
     BigDecimal leverageFor(Margin margin);
 
     /**

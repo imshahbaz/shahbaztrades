@@ -10,12 +10,18 @@ package com.app.shahbaztrades.service;
  */
 public interface MtfTradeEngine {
 
-    /** Places today's pending orders as pre-market MTF orders. */
+    /**
+     * Places today's pending orders as pre-market MTF orders.
+     */
     void initiateMtfOrders();
 
-    /** Reconciles today's placed orders against the broker's fill status. */
+    /**
+     * Reconciles today's placed orders against the broker's fill status.
+     */
     void updateMtfOrderStatus();
 
-    /** Hands each filled order to its strategy to manage for the session. */
+    /**
+     * Hands each filled order to its strategy to manage for the session.
+     */
     void startTrading();
 }

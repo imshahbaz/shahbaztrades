@@ -8,6 +8,8 @@ package com.app.shahbaztrades.service;
  */
 public interface PortfolioValuationService {
 
-    /** Re-prices every user's holdings, for every broker they hold with. */
+    /**
+     * Re-prices every user's holdings, for every broker they hold with.
+     */
     void updatePortfolio();
 }

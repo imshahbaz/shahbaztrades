@@ -6,7 +6,9 @@ package com.app.shahbaztrades.service;
  */
 public interface BrokerSession {
 
-    /** Reuses a cached login if it still validates, otherwise performs a fresh broker login. */
+    /**
+     * Reuses a cached login if it still validates, otherwise performs a fresh broker login.
+     */
     void refreshBrokerSession();
 
     String jwtToken();

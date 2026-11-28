@@ -32,12 +32,12 @@ public class InsideBar15Strategy extends AbstractContinuousTradingStrategy {
     }
 
     private boolean applyEntryRule(BarSeries series, int safeClosedIndex) {
-        var mother = series.getBar(safeClosedIndex-1);
-        if (mother.getClosePrice().isLessThanOrEqual(mother.getOpenPrice())){
+        var mother = series.getBar(safeClosedIndex - 1);
+        if (mother.getClosePrice().isLessThanOrEqual(mother.getOpenPrice())) {
             return false;
         }
 
-        var child  = series.getBar(safeClosedIndex);
+        var child = series.getBar(safeClosedIndex);
         return !mother.getHighPrice().isLessThanOrEqual(child.getHighPrice()) && !mother.getLowPrice().isGreaterThanOrEqual(child.getLowPrice());
     }
 

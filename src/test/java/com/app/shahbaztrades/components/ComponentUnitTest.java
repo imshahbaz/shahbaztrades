@@ -30,17 +30,10 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.timeout;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class ComponentUnitTest {
 
@@ -112,7 +105,9 @@ class ComponentUnitTest {
         @Mock
         private MarginService marginService;
 
-        /** Test double with a fixed entry-rule verdict, so only the filtering logic is exercised. */
+        /**
+         * Test double with a fixed entry-rule verdict, so only the filtering logic is exercised.
+         */
         private static class AlwaysMatching extends AbstractContinuousTradingStrategy {
             private final boolean result;
 
