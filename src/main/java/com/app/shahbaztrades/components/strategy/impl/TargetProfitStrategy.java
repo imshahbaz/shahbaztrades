@@ -1,6 +1,5 @@
 package com.app.shahbaztrades.components.strategy.impl;
 
-import com.app.shahbaztrades.components.analysis.TechnicalMetricsProvider;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.strategy.AbstractDailyTradingStrategy;
 import com.app.shahbaztrades.components.trading.TargetPricePolicy;
@@ -23,8 +22,8 @@ public class TargetProfitStrategy extends AbstractDailyTradingStrategy {
 
     public TargetProfitStrategy(OrderProgressRepository orderProgressRepository, TradeNotifier tradeNotifier,
                                 OrderRouterFactory orderRouterFactory, MarketFeed marketFeed,
-                                TechnicalMetricsProvider technicalMetricsProvider, TargetPricePolicy targetPricePolicy) {
-        super(orderProgressRepository, tradeNotifier, orderRouterFactory, marketFeed, technicalMetricsProvider);
+                                TargetPricePolicy targetPricePolicy) {
+        super(orderProgressRepository, tradeNotifier, orderRouterFactory, marketFeed);
         this.targetPricePolicy = targetPricePolicy;
     }
 

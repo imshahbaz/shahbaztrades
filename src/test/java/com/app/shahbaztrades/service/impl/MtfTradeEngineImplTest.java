@@ -49,7 +49,7 @@ class MtfTradeEngineImplTest {
 
         service.initiateMtfOrders();
 
-        verify(strategy, times(2)).initialiseTrade(any(Order.class), anyMap());
+        verify(strategy, times(2)).initialiseTrade(any(Order.class));
     }
 
     @Test
@@ -61,7 +61,7 @@ class MtfTradeEngineImplTest {
 
         @SuppressWarnings("rawtypes")
         ArgumentCaptor<Map> metrics = ArgumentCaptor.forClass(Map.class);
-        verify(strategy, times(2)).initialiseTrade(any(Order.class), metrics.capture());
+        verify(strategy, times(2)).initialiseTrade(any(Order.class));
         assertSame(metrics.getAllValues().getFirst(), metrics.getAllValues().getLast(),
                 "a fresh map per order would re-download ATR history for every duplicate symbol");
     }
@@ -75,7 +75,7 @@ class MtfTradeEngineImplTest {
 
         service.initiateMtfOrders();
 
-        verify(strategy).initialiseTrade(any(Order.class), anyMap());
+        verify(strategy).initialiseTrade(any(Order.class));
     }
 
     @Test

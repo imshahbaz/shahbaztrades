@@ -1,12 +1,10 @@
 package com.app.shahbaztrades.components.strategy.impl;
 
-import com.app.shahbaztrades.components.analysis.TechnicalMetricsProvider;
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.orderrouting.OrderRoutingStrategy;
 import com.app.shahbaztrades.components.trading.TargetPricePolicy;
 import com.app.shahbaztrades.components.trading.TradeNotifier;
-import com.app.shahbaztrades.model.dto.analysis.TechnicalMetrics;
 import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.model.dto.market.Candle;
 import com.app.shahbaztrades.model.dto.order.ActiveMtfTrade;
@@ -35,7 +33,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -53,8 +50,6 @@ class DailyTradingStrategyTest {
     @Mock
     private OrderRoutingStrategy orderRouter;
     @Mock
-    private TechnicalMetricsProvider technicalMetricsProvider;
-    @Mock
     private OrderProgressRepository orderProgressRepository;
     @Mock
     private TradeNotifier tradeNotifier;
@@ -69,9 +64,9 @@ class DailyTradingStrategyTest {
     @BeforeEach
     void setUp() {
         targetProfit = new TargetProfitStrategy(orderProgressRepository, tradeNotifier,
-                orderRouterFactory, marketFeed, technicalMetricsProvider, new TargetPricePolicy());
+                orderRouterFactory, marketFeed, new TargetPricePolicy());
         trailingProfit = new TrailingProfitStrategy(orderProgressRepository, tradeNotifier,
-                orderRouterFactory, marketFeed, technicalMetricsProvider, tradeWatchdog);
+                orderRouterFactory, marketFeed, tradeWatchdog);
         lenient().when(orderRouterFactory.getRouter(BrokerType.ZERODHA)).thenReturn(orderRouter);
     }
 
@@ -103,7 +98,7 @@ class DailyTradingStrategyTest {
                 .thenReturn(TradeOrderResponse.builder().orderId("B1").build());
         var order = order(OrderStatus.PENDING, null);
 
-        targetProfit.initialiseTrade(order, new HashMap<>());
+        targetProfit.initialiseTrade(order);
 
         assertEquals(OrderStatus.PLACED, order.getOrderStatus());
         assertEquals("B1", order.getEntry().getBrokerOrderId());
@@ -117,7 +112,7 @@ class DailyTradingStrategyTest {
         when(orderRouter.placePreMarketOrder(anyLong(), any(TradeOrderRequest.class)))
                 .thenReturn(TradeOrderResponse.builder().orderId("B1").build());
 
-        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null), new HashMap<>());
+        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null));
 
         ArgumentCaptor<TradeOrderRequest> request = ArgumentCaptor.forClass(TradeOrderRequest.class);
         verify(orderRouter).placePreMarketOrder(anyLong(), request.capture());
@@ -130,7 +125,7 @@ class DailyTradingStrategyTest {
         when(orderRouter.placePreMarketOrder(anyLong(), any(TradeOrderRequest.class)))
                 .thenReturn(TradeOrderResponse.builder().orderId("B1").build());
 
-        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null), new HashMap<>());
+        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null));
 
         verify(marketFeed).subscribe("11536", ExchangeType.NSE.getValue());
         ArgumentCaptor<TradeOrderRequest> request = ArgumentCaptor.forClass(TradeOrderRequest.class);
@@ -146,7 +141,7 @@ class DailyTradingStrategyTest {
         when(orderRouter.placePreMarketOrder(anyLong(), any(TradeOrderRequest.class)))
                 .thenReturn(TradeOrderResponse.builder().orderId("B1").build());
 
-        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null), new HashMap<>());
+        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null));
 
         verify(marketFeed, never()).subscribe(anyString(), org.mockito.ArgumentMatchers.anyInt());
         ArgumentCaptor<TradeOrderRequest> request = ArgumentCaptor.forClass(TradeOrderRequest.class);
@@ -159,7 +154,7 @@ class DailyTradingStrategyTest {
     void initialiseTrade_skipsAnOrderThatIsNoLongerPending() throws Exception {
         var order = order(OrderStatus.PLACED, null);
 
-        targetProfit.initialiseTrade(order, new HashMap<>());
+        targetProfit.initialiseTrade(order);
 
         verify(orderRouter, never()).placePreMarketOrder(anyLong(), any(TradeOrderRequest.class));
     }
@@ -169,7 +164,7 @@ class DailyTradingStrategyTest {
         // Re-running the morning job must not double-buy.
         var order = order(OrderStatus.PENDING, "3200");
 
-        targetProfit.initialiseTrade(order, new HashMap<>());
+        targetProfit.initialiseTrade(order);
 
         verify(orderRouter, never()).placePreMarketOrder(anyLong(), any(TradeOrderRequest.class));
     }
@@ -181,27 +176,10 @@ class DailyTradingStrategyTest {
                 .thenThrow(new IllegalStateException("broker down"));
         var order = order(OrderStatus.PENDING, null);
 
-        targetProfit.initialiseTrade(order, new HashMap<>());
+        targetProfit.initialiseTrade(order);
 
         assertEquals(OrderStatus.FAILED, order.getOrderStatus());
         verify(orderProgressRepository).saveProgress(order);
-    }
-
-    @Test
-    void initialiseTrade_attachesAtrAndReusesItForRepeatSymbols() throws Exception {
-        when(marketFeed.getLtp("11536")).thenReturn(Ltp.of(3200.0));
-        when(orderRouter.placePreMarketOrder(anyLong(), any(TradeOrderRequest.class)))
-                .thenReturn(TradeOrderResponse.builder().orderId("B1").build());
-        when(technicalMetricsProvider.atrFor("TCS"))
-                .thenReturn(TechnicalMetrics.builder().atrValue(40).expectedMovePercent(1.25).build());
-        Map<String, TechnicalMetrics> metrics = new HashMap<>();
-
-        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null), metrics);
-        targetProfit.initialiseTrade(order(OrderStatus.PENDING, null), metrics);
-
-        assertNotNull(metrics.get("TCS"));
-        // The second order for the same symbol must hit the shared map, not recompute.
-        verify(technicalMetricsProvider).atrFor("TCS");
     }
 
     // --- updateTradeStatus ------------------------------------------------
