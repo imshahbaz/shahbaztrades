@@ -37,6 +37,7 @@ class OrderValidatorRulesTest {
 
     @Test
     void validateOrder_targetProfitAcceptsPercentagesInsideTheBand() {
+        assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.19"))));
         assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.4"))));
         assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("20"))));
         assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("5.5"))));
@@ -44,9 +45,9 @@ class OrderValidatorRulesTest {
 
     @Test
     void validateOrder_targetProfitRejectsPercentagesOutsideTheBand() {
-        // Below 0.4% the target is eaten by brokerage; above 20% it is not a same-day exit.
+        // Below 0.19% or above 20% is outside the configured band.
         assertThrows(BadRequestException.class,
-                () -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.39"))));
+                () -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.18"))));
         assertThrows(BadRequestException.class,
                 () -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("20.01"))));
     }

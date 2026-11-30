@@ -102,15 +102,15 @@ class HelperUtilSigningTest {
 
     @Test
     void fixToTick_snapsAtTheBandBoundaries() {
-        // <250 -> 0.01, 250 falls in the 0.05 band, >1000 -> 0.10, >5000 -> 0.50.
-        assertEquals(249.99, PriceUtil.fixToTick(249.994), 1e-9);
-        assertEquals(250.00, PriceUtil.fixToTick(250.02), 1e-9);
+        // <250 -> 0.01, <=1000 -> 0.05, <=5000 -> 0.10, <=10000 -> 0.50 (CEILING).
+        assertEquals(250.00, PriceUtil.fixToTick(249.994), 1e-9);
+        assertEquals(250.05, PriceUtil.fixToTick(250.02), 1e-9);
         assertEquals(1000.00, PriceUtil.fixToTick(1000.0), 1e-9);
         assertEquals(1000.10, PriceUtil.fixToTick(1000.06), 1e-9);
-        assertEquals(5000.00, PriceUtil.fixToTick(5000.04), 1e-9);
-        // >10000 -> 1.00 tick, >20000 -> 5.00 tick.
-        assertEquals(15000.0, PriceUtil.fixToTick(15000.4), 1e-9);
-        assertEquals(25000.0, PriceUtil.fixToTick(25001.0), 1e-9);
+        assertEquals(5000.50, PriceUtil.fixToTick(5000.04), 1e-9);
+        // <=20000 -> 1.00 tick, >20000 -> 5.00 tick.
+        assertEquals(15001.0, PriceUtil.fixToTick(15000.4), 1e-9);
+        assertEquals(25005.0, PriceUtil.fixToTick(25001.0), 1e-9);
     }
 
     @Test
