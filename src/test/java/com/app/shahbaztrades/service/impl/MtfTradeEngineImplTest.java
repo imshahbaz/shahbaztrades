@@ -5,19 +5,18 @@ import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.model.entity.Order;
 import com.app.shahbaztrades.model.enums.BrokerType;
 import com.app.shahbaztrades.service.OrderService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.task.support.TaskExecutorAdapter;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,8 +30,13 @@ class MtfTradeEngineImplTest {
     @Mock
     private DailyTradingStrategy strategy;
 
-    @InjectMocks
     private MtfTradeEngineImpl service;
+
+    @BeforeEach
+    void setUp() {
+        service = new MtfTradeEngineImpl(orderService, dailyTradingStrategyRegistry,
+                new TaskExecutorAdapter(Runnable::run));
+    }
 
     private Order order(String id, String strategyName) {
         return Order.builder()
@@ -49,21 +53,7 @@ class MtfTradeEngineImplTest {
 
         service.initiateMtfOrders();
 
-        verify(strategy, times(2)).initialiseTrade(any(Order.class), anyMap());
-    }
-
-    @Test
-    void initiateMtfOrders_sharesOneMetricsMapAcrossOrdersToAvoidRefetchingAtr() {
-        when(orderService.getTodayOrders()).thenReturn(List.of(order("o1", "TARGET PROFIT"), order("o2", "TARGET PROFIT")));
-        when(dailyTradingStrategyRegistry.getStrategy(anyString())).thenReturn(strategy);
-
-        service.initiateMtfOrders();
-
-        @SuppressWarnings("rawtypes")
-        ArgumentCaptor<Map> metrics = ArgumentCaptor.forClass(Map.class);
-        verify(strategy, times(2)).initialiseTrade(any(Order.class), metrics.capture());
-        assertSame(metrics.getAllValues().getFirst(), metrics.getAllValues().getLast(),
-                "a fresh map per order would re-download ATR history for every duplicate symbol");
+        verify(strategy, times(2)).initialiseTrade(any(Order.class));
     }
 
     @Test
@@ -75,7 +65,7 @@ class MtfTradeEngineImplTest {
 
         service.initiateMtfOrders();
 
-        verify(strategy).initialiseTrade(any(Order.class), anyMap());
+        verify(strategy).initialiseTrade(any(Order.class));
     }
 
     @Test

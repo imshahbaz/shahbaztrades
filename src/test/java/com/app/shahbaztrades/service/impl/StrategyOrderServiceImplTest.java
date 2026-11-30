@@ -180,7 +180,10 @@ class StrategyOrderServiceImplTest {
 
         ArgumentCaptor<Query> query = ArgumentCaptor.forClass(Query.class);
         verify(mongoTemplate).find(query.capture(), eq(StrategyOrder.class));
-        assertTrue(query.getValue().getQueryObject().toJson().contains("userId"));
+        var queryObject = query.getValue().getQueryObject();
+        assertEquals(4L, queryObject.get(StrategyOrder.Fields.userId));
+        var dateBounds = (org.bson.Document) queryObject.get(StrategyOrder.Fields.date);
+        assertEquals(DateUtil.getTodayDate().atStartOfDay(DateUtil.IST_ZONE).toInstant(), dateBounds.get("$gte"));
     }
 
     @Test

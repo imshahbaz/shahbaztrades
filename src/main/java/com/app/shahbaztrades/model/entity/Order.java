@@ -1,6 +1,5 @@
 package com.app.shahbaztrades.model.entity;
 
-import com.app.shahbaztrades.model.dto.analysis.TechnicalMetrics;
 import com.app.shahbaztrades.model.dto.order.OrderDto;
 import com.app.shahbaztrades.model.enums.BrokerType;
 import com.app.shahbaztrades.model.enums.OrderStatus;
@@ -46,8 +45,6 @@ public class Order {
 
     @Builder.Default
     OrderStatus orderStatus = OrderStatus.PENDING;
-
-    TechnicalMetrics atr;
 
     String strategyName;
 
