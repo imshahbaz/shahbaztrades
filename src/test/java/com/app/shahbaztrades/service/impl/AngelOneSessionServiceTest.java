@@ -1,6 +1,6 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.angelone.AngelOneClient;
+import com.app.shahbaztrades.components.angelone.AngelOneAuthClient;
 import com.app.shahbaztrades.components.angelone.SmartApiFeignClient;
 import com.app.shahbaztrades.model.dto.angelone.SmartApiLtpResponse;
 import com.app.shahbaztrades.model.dto.angelone.websocket.AngelOneLoginResponse;
@@ -27,7 +27,7 @@ import static org.mockito.Mockito.*;
 class AngelOneSessionServiceTest {
 
     @Mock
-    private AngelOneClient angelOneClient;
+    private AngelOneAuthClient angelOneClient;
     @Mock
     private MongoConfigService mongoConfigService;
     @Mock

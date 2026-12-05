@@ -1,6 +1,6 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.analysis.GenAiClient;
+import com.app.shahbaztrades.components.analysis.StockAnalysisClient;
 import com.app.shahbaztrades.components.yahoo.YahooClient;
 import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.model.dto.analysis.AIAnalysis;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 class GenAiAnalysisServiceImplTest {
 
     @Mock
-    private GenAiClient genAiClient;
+    private StockAnalysisClient genAiClient;
     @Mock
     private YahooClient yahooClient;
     @Mock

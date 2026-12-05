@@ -1,6 +1,6 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.angelone.AngelOneClient;
+import com.app.shahbaztrades.components.angelone.AngelOneScripMasterClient;
 import com.app.shahbaztrades.components.rupeezy.RupeezyWebClient;
 import com.app.shahbaztrades.model.entity.Margin;
 import com.app.shahbaztrades.repo.MarginRepo;
@@ -32,7 +32,7 @@ class MarginSyncServiceImplTest {
     @Mock
     private MongoTemplate mongoTemplate;
     @Mock
-    private AngelOneClient angelOneClient;
+    private AngelOneScripMasterClient angelOneClient;
     @Mock
     private RupeezyWebClient rupeezyWebClient;
 

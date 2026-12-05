@@ -1,15 +1,13 @@
 package com.app.shahbaztrades.components.angelone;
 
 import com.app.shahbaztrades.model.dto.angelone.MinimalInstrument;
-import com.app.shahbaztrades.model.dto.angelone.websocket.AngelOneLoginResponse;
 import com.app.shahbaztrades.model.entity.Margin;
-import com.app.shahbaztrades.model.entity.ServerConfigurations;
 import com.app.shahbaztrades.util.HttpUtil;
-import com.app.shahbaztrades.util.TotpUtil;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -23,28 +21,29 @@ import java.util.Map;
 
 @Slf4j
 @Component
-public class AngelOneClient {
+public class AngelOneScripMasterClient {
 
-    private static final String URL = "https://margincalculator.angelbroking.com/OpenAPI_File/files/OpenAPIScripMaster.json";
     private final RestClient restClient;
     private final JsonMapper jsonMapper;
-    private final RestClient websocketRestClient;
+    private final String scripMasterUrl;
 
-    public AngelOneClient(JsonMapper jsonMapper) {
+    public AngelOneScripMasterClient(
+            JsonMapper jsonMapper,
+            RestClient.Builder restClientBuilder,
+            @Value("${angelone.scrip-master.url:https://margincalculator.angelbroking.com/OpenAPI_File/files/OpenAPIScripMaster.json}") String scripMasterUrl,
+            @Value("${angelone.scrip-master.timeout-seconds:60}") long timeoutSeconds
+    ) {
         this.jsonMapper = jsonMapper;
-        this.restClient = RestClient.builder()
-                .requestFactory(HttpUtil.requestFactory(Duration.ofSeconds(60)))
-                .build();
-        this.websocketRestClient = RestClient.builder()
-                .baseUrl("https://apiconnect.angelone.in")
-                .requestFactory(HttpUtil.requestFactory(Duration.ofSeconds(10)))
+        this.scripMasterUrl = scripMasterUrl;
+        this.restClient = restClientBuilder
+                .requestFactory(HttpUtil.requestFactory(Duration.ofSeconds(timeoutSeconds)))
                 .build();
     }
 
     public List<Margin> getTokens(Map<String, Margin> cachedMargin) {
         List<Margin> margins = new ArrayList<>();
         restClient.get()
-                .uri(URL)
+                .uri(scripMasterUrl)
                 .exchange((_, response) -> handleResponse(response, cachedMargin, margins));
 
         return margins;
@@ -80,39 +79,4 @@ public class AngelOneClient {
             margins.add(margin);
         }
     }
-
-
-    public AngelOneLoginResponse.LoginData getWebsocketLogin(ServerConfigurations.AngelOneConfig config) {
-        String otp = TotpUtil.generateTOTP(config.getSeed());
-        if (otp.isEmpty()) {
-            throw new IllegalStateException("Failed to generate TOTP");
-        }
-
-        AngelOneLoginResponse response = websocketRestClient.post()
-                .uri("/rest/auth/angelbroking/user/v1/loginByPassword")
-                .header("Content-Type", "application/json")
-                .header("Accept", "application/json")
-                .header("X-UserType", "USER")
-                .header("X-SourceID", "WEB")
-                .header("X-ClientLocalIP", "127.0.0.1")
-                .header("X-ClientPublicIP", "127.0.0.1")
-                .header("X-MACAddress", "MAC")
-                .header("X-PrivateKey", config.getApiKey())
-                .body(Map.of(
-                        "clientcode", config.getClientId(),
-                        "password", config.getPassword(),
-                        "totp", otp
-                ))
-                .retrieve()
-                .body(AngelOneLoginResponse.class);
-
-        if (response == null || !response.isStatus()) {
-            String msg = (response != null) ? response.getMessage() : "No response";
-            log.error("AngelOne login rejected: {}", msg);
-            throw new IllegalStateException("Broker auth failed: " + msg);
-        }
-
-        return response.getData();
-    }
-
 }

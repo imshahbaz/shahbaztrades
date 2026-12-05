@@ -1,6 +1,7 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.auth.GoogleAuthUtils;
+import com.app.shahbaztrades.components.auth.GoogleIdTokenVerifier;
+import com.app.shahbaztrades.components.auth.GoogleOAuthClient;
 import com.app.shahbaztrades.components.auth.SessionCookieIssuer;
 import com.app.shahbaztrades.config.security.JwtService;
 import com.app.shahbaztrades.exceptions.BadRequestException;
@@ -31,7 +32,8 @@ public class GoogleAuthServiceImpl implements GoogleAuthService {
 
     private final UserService userService;
     private final MongoConfigService mongoConfigService;
-    private final GoogleAuthUtils googleAuthUtils;
+    private final GoogleIdTokenVerifier googleIdTokenVerifier;
+    private final GoogleOAuthClient googleOAuthClient;
     private final JwtService jwtService;
     private final SessionCookieIssuer sessionCookieIssuer;
     private final AuthDataRedisRepo<UserDto> authDataRedisRepo;
@@ -41,7 +43,7 @@ public class GoogleAuthServiceImpl implements GoogleAuthService {
     @Override
     public AuthCookieResponse<String> validateGoogleToken(String code, boolean nativeFlow) {
         if (nativeFlow) {
-            var gUser = googleAuthUtils.validateIdToken(code);
+            var gUser = googleIdTokenVerifier.validateIdToken(code);
             if (Objects.isNull(gUser)) {
                 log.warn("Invalid Google Token");
                 throw new BadRequestException("Invalid Google Token");
@@ -58,7 +60,7 @@ public class GoogleAuthServiceImpl implements GoogleAuthService {
         String signedUuid = AuthUtil.signState(id, mongoConfigService.getConfig().getGoogleAuth().getEncryptionKey());
         taskExecutor.execute(() -> {
             try {
-                var gUser = googleAuthUtils.validateIdToken(code);
+                var gUser = googleIdTokenVerifier.validateIdToken(code);
                 if (Objects.isNull(gUser)) {
                     log.warn("Invalid Google Token");
                     return;
@@ -102,7 +104,7 @@ public class GoogleAuthServiceImpl implements GoogleAuthService {
             String signedUuid = AuthUtil.signState(id, mongoConfigService.getConfig().getGoogleAuth().getEncryptionKey());
 
             taskExecutor.execute(() -> {
-                var gUser = googleAuthUtils.googleCallbackProcessing(code, id);
+                var gUser = googleOAuthClient.googleCallbackProcessing(code, id);
                 if (Objects.isNull(gUser)) {
                     return;
                 }

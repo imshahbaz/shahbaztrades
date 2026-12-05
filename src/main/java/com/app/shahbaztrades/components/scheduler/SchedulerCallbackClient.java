@@ -4,7 +4,6 @@ import com.app.shahbaztrades.model.dto.scheduler.SchedulerCallBackDto;
 import com.app.shahbaztrades.util.HttpUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +32,12 @@ public final class SchedulerCallbackClient {
             body = callBack.body();
         }
 
-        return HttpUtil.REST_TEMPLATE.exchange(callBack.url(), method, new HttpEntity<>(body, headers), String.class);
+        var spec = HttpUtil.REST_CLIENT.method(method)
+                .uri(callBack.url())
+                .headers(h -> h.addAll(headers));
+        if (body != null) {
+            spec.body(body);
+        }
+        return spec.retrieve().toEntity(String.class);
     }
 }
