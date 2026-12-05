@@ -1,6 +1,6 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.analysis.GenAiClient;
+import com.app.shahbaztrades.components.analysis.StockAnalysisClient;
 import com.app.shahbaztrades.components.yahoo.YahooClient;
 import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.model.dto.analysis.AIAnalysis;
@@ -27,7 +27,7 @@ public class GenAiAnalysisServiceImpl implements GenAiAnalysisService {
     private static final long LOCK_WAIT_SECONDS = 20;
     private static final Duration ANALYSIS_TTL = Duration.ofMinutes(10);
 
-    private final GenAiClient genAiClient;
+    private final StockAnalysisClient genAiClient;
     private final YahooClient yahooClient;
     private final MongoConfigService mongoConfigService;
     private final GenAiRedisRepo<AIAnalysis> genAiRedisRepo;

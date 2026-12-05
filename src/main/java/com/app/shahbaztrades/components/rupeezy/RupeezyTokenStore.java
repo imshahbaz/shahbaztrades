@@ -23,7 +23,9 @@ public class RupeezyTokenStore {
     private final Cache<Long, RupeezyTokenCache> localCache = new Cache<>();
     private final RupeezyTokenCacheRedisRepo<RupeezyTokenCache> rupeezyTokenCacheRedisRepo;
 
-    /** @return the token, or null when the user has not authenticated with Rupeezy today. */
+    /**
+     * @return the token, or null when the user has not authenticated with Rupeezy today.
+     */
     public RupeezyTokenCache find(long userId) {
         var cache = localCache.get(userId);
         if (cache == null) {
@@ -45,7 +47,9 @@ public class RupeezyTokenStore {
         localCache.remove(userId);
     }
 
-    /** Tokens expire with the trading day. */
+    /**
+     * Tokens expire with the trading day.
+     */
     private Duration tokenTtl() {
         return Duration.ofSeconds(DateUtil.zerodhaTokenExpiry());
     }

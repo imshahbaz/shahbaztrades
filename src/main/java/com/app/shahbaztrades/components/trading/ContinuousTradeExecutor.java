@@ -1,6 +1,5 @@
 package com.app.shahbaztrades.components.trading;
 
-import com.app.shahbaztrades.util.ThreadUtil;
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.model.dto.order.TradeOrderRequest;
@@ -8,6 +7,7 @@ import com.app.shahbaztrades.model.dto.strategy.ActiveTrade;
 import com.app.shahbaztrades.model.dto.strategy.TradeCompletionEvent;
 import com.app.shahbaztrades.model.entity.Margin;
 import com.app.shahbaztrades.model.entity.StrategyOrder;
+import com.app.shahbaztrades.util.ThreadUtil;
 import com.zerodhatech.kiteconnect.utils.Constants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ContinuousTradeExecutor {
 
-    /** Gives the broker time to report a fill price before the exit is sized against it. */
+    /**
+     * Gives the broker time to report a fill price before the exit is sized against it.
+     */
     private static final long ENTRY_FILL_WAIT_MS = 1000;
 
     private final OrderRouterFactory orderRouterFactory;

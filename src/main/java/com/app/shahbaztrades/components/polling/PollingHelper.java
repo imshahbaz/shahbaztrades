@@ -31,7 +31,9 @@ public class PollingHelper {
     private final SignalPollerFactory signalPollerFactory;
     private final TaskScheduler taskScheduler;
 
-    /** Idempotent per strategy: a second call while one is running is a no-op. */
+    /**
+     * Idempotent per strategy: a second call while one is running is a no-op.
+     */
     public void runPollerTask(String strategyName, PollerType type) {
         runningPollers.computeIfAbsent(strategyName, name -> {
             log.info("Watchdog poller started for strategy {} using {}", name, type);

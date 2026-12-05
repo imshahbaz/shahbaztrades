@@ -1,11 +1,10 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.service.MarginService;
-import com.app.shahbaztrades.components.angelone.AngelOneClient;
+import com.app.shahbaztrades.components.angelone.AngelOneScripMasterClient;
 import com.app.shahbaztrades.components.rupeezy.RupeezyWebClient;
-import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.model.entity.Margin;
 import com.app.shahbaztrades.repo.MarginRepo;
+import com.app.shahbaztrades.service.MarginService;
 import com.app.shahbaztrades.service.MongoConfigService;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,16 +13,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.mongodb.core.MongoTemplate;
+
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MarginSyncServiceImplTest {
@@ -37,7 +32,7 @@ class MarginSyncServiceImplTest {
     @Mock
     private MongoTemplate mongoTemplate;
     @Mock
-    private AngelOneClient angelOneClient;
+    private AngelOneScripMasterClient angelOneClient;
     @Mock
     private RupeezyWebClient rupeezyWebClient;
 

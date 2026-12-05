@@ -1,5 +1,6 @@
 package com.app.shahbaztrades.controller;
 
+import com.app.shahbaztrades.components.broker.BrokerAuthServiceFactory;
 import com.app.shahbaztrades.exceptions.GlobalExceptionHandler;
 import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.exceptions.ResourceAlreadyExistsException;
@@ -26,33 +27,7 @@ import com.app.shahbaztrades.model.entity.User;
 import com.app.shahbaztrades.model.enums.BrokerType;
 import com.app.shahbaztrades.model.enums.TimeFrame;
 import com.app.shahbaztrades.model.enums.UserTheme;
-import com.app.shahbaztrades.service.GenAiAnalysisService;
-import com.app.shahbaztrades.service.StockNewsService;
-import com.app.shahbaztrades.service.StrategyBacktestService;
-import com.app.shahbaztrades.service.BrokerSession;
-import com.app.shahbaztrades.service.MarketDataQuery;
-import com.app.shahbaztrades.service.MarketFeed;
-import com.app.shahbaztrades.service.MarketFeedAdmin;
-import com.app.shahbaztrades.components.broker.BrokerAuthServiceFactory;
-import com.app.shahbaztrades.service.AuthService;
-import com.app.shahbaztrades.service.BrokerAuthService;
-import com.app.shahbaztrades.service.ZerodhaAutoLoginService;
-import com.app.shahbaztrades.service.GoogleAuthService;
-import com.app.shahbaztrades.service.ChartInkService;
-import com.app.shahbaztrades.service.FcmService;
-import com.app.shahbaztrades.service.HoldingsService;
-import com.app.shahbaztrades.service.MarginSyncService;
-import com.app.shahbaztrades.service.PortfolioValuationService;
-import com.app.shahbaztrades.service.KronosPredictionService;
-import com.app.shahbaztrades.service.MarginService;
-import com.app.shahbaztrades.service.MongoConfigService;
-import com.app.shahbaztrades.service.NseService;
-import com.app.shahbaztrades.service.RupeezyService;
-import com.app.shahbaztrades.service.SessionManagerService;
-import com.app.shahbaztrades.service.StrategyOrderService;
-import com.app.shahbaztrades.service.StrategyService;
-import com.app.shahbaztrades.service.UserService;
-import com.app.shahbaztrades.service.ZerodhaService;
+import com.app.shahbaztrades.service.*;
 import com.app.shahbaztrades.util.Constants;
 import com.app.shahbaztrades.util.DateUtil;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -74,20 +49,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** MockMvc slices for the user-facing controllers: routing, binding and error translation only. */
+/**
+ * MockMvc slices for the user-facing controllers: routing, binding and error translation only.
+ */
 class ControllerSliceTest {
 
     private static final UserDto USER = UserDto.builder().userId(7L).build();

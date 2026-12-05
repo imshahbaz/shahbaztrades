@@ -34,7 +34,9 @@ public class AngelOneFeedService implements MarketFeed, MarketFeedAdmin, SmartSt
     private static final int ACTION_UNSUBSCRIBE = 2;
     private static final int MODE_LTP = 1;
 
-    /** Only ever holds positive prices; the decoder discards the rest. */
+    /**
+     * Only ever holds positive prices; the decoder discards the rest.
+     */
     private final ConcurrentHashMap<String, Double> ltpCache = new ConcurrentHashMap<>();
     private final SmartStreamConnection connection;
     private final TickAggregator tickAggregator;

@@ -43,7 +43,7 @@ public class DailyTradeExecutor {
     public void handleActiveMtfOrderEvent(MtfTickEvent event) {
         var trade = event.trade();
         try {
-            if (isPositionClosed(trade.getOrder(), event.ltp(), event.peakPrice())) {
+            if (isPositionClosed(trade.getOrder(), event.ltp())) {
                 log.info("Order squared off - stopping monitoring orderId {} symbol {}",
                         trade.getOrder().getId(), trade.getOrder().getSymbol());
                 tradeWatchdog.unwatchMtfTrade(trade);
@@ -53,8 +53,10 @@ public class DailyTradeExecutor {
         }
     }
 
-    /** @return true when the position is gone and no longer worth watching. */
-    private boolean isPositionClosed(Order order, double ltp, double peakPrice) {
+    /**
+     * @return true when the position is gone and no longer worth watching.
+     */
+    private boolean isPositionClosed(Order order, double ltp) {
         if (!order.hasEntryPrice()) {
             log.info("Skipped processing order {} doesn't have entry price for user {} symbol {}",
                     order.getId(), order.getUserId(), order.getSymbol());
@@ -63,9 +65,8 @@ public class DailyTradeExecutor {
 
         double buyPrice = order.getEntry().getAveragePrice().doubleValue();
         boolean hasNoExitOrder = !order.hasExitOrder();
-        Double atrValue = order.getAtr() != null ? order.getAtr().getAtrValue() : null;
 
-        var action = trailingStopPolicy.decide(ltp, buyPrice, peakPrice, atrValue,
+        var action = trailingStopPolicy.trailingAction(ltp, buyPrice,
                 hasNoExitOrder, DateUtil.isPastClosingGrace());
 
         return switch (action) {
@@ -84,7 +85,9 @@ public class DailyTradeExecutor {
         return hasNoExitOrder ? placeMarketSellOrder(order) : convertPendingExitToMarket(order);
     }
 
-    /** @return true if the position is closed, false if it must stay watched for a retry. */
+    /**
+     * @return true if the position is closed, false if it must stay watched for a retry.
+     */
     private boolean placeMarketSellOrder(Order order) {
         try {
             var orderRouter = orderRouterFactory.getRouter(order.getBroker());
@@ -103,7 +106,9 @@ public class DailyTradeExecutor {
         }
     }
 
-    /** Turns a resting stop-loss into a market order so the exit actually fills. */
+    /**
+     * Turns a resting stop-loss into a market order so the exit actually fills.
+     */
     private boolean convertPendingExitToMarket(Order order) {
         try {
             var orderRouter = orderRouterFactory.getRouter(order.getBroker());

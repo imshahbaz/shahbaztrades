@@ -1,23 +1,20 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.polling.PollingHelper;
-import com.app.shahbaztrades.components.trading.ContinuousTradeExecutor;
-import com.app.shahbaztrades.components.trading.TradeCandidateSelector;
-import com.app.shahbaztrades.model.enums.PollerType;
-import org.springframework.core.task.support.TaskExecutorAdapter;
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.orderrouting.OrderRoutingStrategy;
+import com.app.shahbaztrades.components.polling.PollingHelper;
+import com.app.shahbaztrades.components.trading.ContinuousTradeExecutor;
+import com.app.shahbaztrades.components.trading.TradeCandidateSelector;
 import com.app.shahbaztrades.model.dto.chartink.ChartInkBacktestMarginDto;
 import com.app.shahbaztrades.model.dto.chartink.ChartInkSignalEvent;
-import com.app.shahbaztrades.model.dto.fcm.NotificationRequest;
-import com.app.shahbaztrades.model.dto.order.TradeOrderResponse;
 import com.app.shahbaztrades.model.dto.strategy.ActiveTrade;
 import com.app.shahbaztrades.model.dto.strategy.StrategyDto;
 import com.app.shahbaztrades.model.dto.strategy.TradeCompletionEvent;
 import com.app.shahbaztrades.model.entity.Margin;
 import com.app.shahbaztrades.model.entity.StrategyOrder;
 import com.app.shahbaztrades.model.enums.BrokerType;
+import com.app.shahbaztrades.model.enums.PollerType;
 import com.app.shahbaztrades.service.MarketFeed;
 import com.app.shahbaztrades.service.StrategyOrderService;
 import com.app.shahbaztrades.service.StrategyService;
@@ -25,25 +22,19 @@ import com.app.shahbaztrades.util.DateUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.task.support.TaskExecutorAdapter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.timeout;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TradeEngineImplTest {
@@ -190,7 +181,9 @@ class TradeEngineImplTest {
         verify(tradeWatchdog).clearTrigger(activeTrade);
     }
 
-    /** Registers an order for the strategy so the signal listener has something to act on. */
+    /**
+     * Registers an order for the strategy so the signal listener has something to act on.
+     */
     private void registerOrder(String strategyName) {
         when(strategyOrderService.getTodayOrders()).thenReturn(List.of(order("s1", strategyName)));
         when(strategyService.getCachedStrategies())

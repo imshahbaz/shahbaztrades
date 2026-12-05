@@ -1,28 +1,26 @@
 package com.app.shahbaztrades.components.strategy;
 
-import com.app.shahbaztrades.util.ThreadUtil;
-import com.app.shahbaztrades.util.PriceUtil;
-import com.app.shahbaztrades.components.analysis.TechnicalMetricsProvider;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.trading.TradeNotifier;
-import com.app.shahbaztrades.model.dto.analysis.TechnicalMetrics;
+import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.model.dto.order.TradeOrderRequest;
 import com.app.shahbaztrades.model.entity.Order;
 import com.app.shahbaztrades.model.enums.ExchangeType;
 import com.app.shahbaztrades.model.enums.OrderStatus;
 import com.app.shahbaztrades.repo.OrderProgressRepository;
-import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.service.MarketFeed;
+import com.app.shahbaztrades.util.PriceUtil;
+import com.app.shahbaztrades.util.ThreadUtil;
 import com.zerodhatech.kiteconnect.utils.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.Map;
-
 @Slf4j
 public abstract class AbstractDailyTradingStrategy implements DailyTradingStrategy {
 
-    /** Pre-open orders fill against an empty book, so the entry is capped just above the last price. */
+    /**
+     * Pre-open orders fill against an empty book, so the entry is capped just above the last price.
+     */
     private static final double PRE_MARKET_LIMIT_MULTIPLIER = 1.02;
     private static final long SUBSCRIBE_SETTLE_MILLIS = 1000;
 
@@ -30,21 +28,17 @@ public abstract class AbstractDailyTradingStrategy implements DailyTradingStrate
     protected final TradeNotifier tradeNotifier;
     protected final OrderRouterFactory orderRouterFactory;
     protected final MarketFeed marketFeed;
-    private final TechnicalMetricsProvider technicalMetricsProvider;
 
     protected AbstractDailyTradingStrategy(OrderProgressRepository orderProgressRepository, TradeNotifier tradeNotifier,
-                                           OrderRouterFactory orderRouterFactory, MarketFeed marketFeed,
-                                           TechnicalMetricsProvider technicalMetricsProvider) {
+                                           OrderRouterFactory orderRouterFactory, MarketFeed marketFeed) {
         this.orderProgressRepository = orderProgressRepository;
         this.tradeNotifier = tradeNotifier;
         this.orderRouterFactory = orderRouterFactory;
         this.marketFeed = marketFeed;
-        this.technicalMetricsProvider = technicalMetricsProvider;
     }
 
     @Override
-    public void initialiseTrade(Order order, Map<String, TechnicalMetrics> metrics) {
-        updateAtr(order, metrics);
+    public void initialiseTrade(Order order) {
         if (order.getOrderStatus() != OrderStatus.PENDING || (order.getEntry() != null && StringUtils.isNotBlank(order.getEntry().getBrokerOrderId()))) {
             log.warn("MTF order exists for user {} symbol {}", order.getUserId(), order.getSymbol());
             return;
@@ -52,7 +46,6 @@ public abstract class AbstractDailyTradingStrategy implements DailyTradingStrate
 
         try {
             Double ltp = resolveEntryLtp(order);
-
             var orderRouter = orderRouterFactory.getRouter(order.getBroker());
             var req = TradeOrderRequest.builder().symbol(order.getSymbol()).quantity(order.getQuantity())
                     .transactionType(Constants.TRANSACTION_TYPE_BUY)
@@ -123,18 +116,6 @@ public abstract class AbstractDailyTradingStrategy implements DailyTradingStrate
 
         ThreadUtil.pollWait(SUBSCRIBE_SETTLE_MILLIS);
         return marketFeed.getLtp(token) instanceof Ltp.Price(double value) ? value : null;
-    }
-
-    /** Attaches the symbol's ATR, reusing the run's shared map so one symbol costs one lookup. */
-    private void updateAtr(Order order, Map<String, TechnicalMetrics> metrics) {
-        try {
-            var res = metrics.computeIfAbsent(order.getSymbol(), technicalMetricsProvider::atrFor);
-            if (res != null) {
-                order.setAtr(res);
-            }
-        } catch (Exception _) {
-            log.error("Error updating ATR for {} orderId {}", order.getSymbol(), order.getId());
-        }
     }
 
 }

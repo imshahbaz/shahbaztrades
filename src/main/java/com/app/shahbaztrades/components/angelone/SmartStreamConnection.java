@@ -4,89 +4,63 @@ import com.app.shahbaztrades.exceptions.BadRequestException;
 import com.app.shahbaztrades.service.BrokerSession;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import jakarta.annotation.PreDestroy;
-import jakarta.websocket.ClientEndpointConfig;
-import jakarta.websocket.CloseReason;
-import jakarta.websocket.Endpoint;
-import jakarta.websocket.EndpointConfig;
-import jakarta.websocket.Session;
+import jakarta.websocket.*;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.tyrus.client.ClientManager;
 import org.glassfish.tyrus.client.ClientProperties;
 import org.glassfish.tyrus.container.jdk.client.JdkClientContainer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.net.URI;
 import java.nio.ByteBuffer;
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
-import static com.app.shahbaztrades.util.Constants.BEARER_PREFIX;
-
 /**
- * Owns the AngelOne Smart Stream websocket: connection, auth headers, heartbeat, backoff and
- * reconnect. Knows nothing about what ticks mean — decoded frames go to the {@link Listener}.
+ * Owns the AngelOne Smart Stream websocket lifecycle and heartbeat. Knows nothing about what
+ * ticks mean — decoded frames go to the {@link Listener}.
  */
 @Slf4j
 @Component
 public class SmartStreamConnection {
 
-    private static final String WS_URL = "wss://smartapisocket.angelone.in/smart-stream";
-    private static final long RECONNECT_MAX_DELAY_SECONDS = 30;
-    private static final int HEARTBEAT_INTERVAL_SECONDS = 20;
     private static final String PING = "ping";
     private static final String PONG = "pong";
 
     private final AtomicBoolean connected = new AtomicBoolean(false);
-    private final AtomicBoolean intentionalDisconnect = new AtomicBoolean(false);
-    private final AtomicInteger reconnectAttempts = new AtomicInteger(0);
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private final ReentrantLock wsLock = new ReentrantLock();
     private final JsonMapper jsonMapper;
     private final BrokerSession brokerSession;
-    private final ClientManager.ReconnectHandler reconnectHandler = new ClientManager.ReconnectHandler() {
-        @Override
-        public boolean onDisconnect(CloseReason closeReason) {
-            connected.set(false);
-            if (intentionalDisconnect.get()) {
-                log.info("Smart Stream closed intentionally; not reconnecting");
-                return false;
-            }
-            int attempt = reconnectAttempts.incrementAndGet();
-            log.warn("Smart Stream disconnected ({}). Scheduling reconnect attempt {}", closeReason, attempt);
-            return true;
-        }
+    private final SmartStreamReconnectPolicy reconnectPolicy;
+    private final SmartStreamAuthConfigurator authConfigurator;
+    private final String wsUrl;
+    private final int heartbeatIntervalSeconds;
 
-        @Override
-        public boolean onConnectFailure(Exception exception) {
-            if (intentionalDisconnect.get()) return false;
-            int attempt = reconnectAttempts.incrementAndGet();
-            log.warn("Smart Stream reconnect attempt {} failed: {}", attempt, exception.getMessage());
-            return true;
-        }
-
-        @Override
-        public long getDelay() {
-            int attempt = Math.max(1, reconnectAttempts.get());
-            // 1s, 2s, 4s, 8s, 16s, then capped at 30s.
-            long delay = 1L << Math.min(attempt - 1, 5);
-            return Math.min(delay, RECONNECT_MAX_DELAY_SECONDS);
-        }
-    };
     private volatile Session session;
     private volatile ScheduledFuture<?> heartbeatTask;
     private volatile Listener listener;
 
-    public SmartStreamConnection(JsonMapper jsonMapper, BrokerSession brokerSession) {
+    public SmartStreamConnection(
+            JsonMapper jsonMapper,
+            BrokerSession brokerSession,
+            SmartStreamReconnectPolicy reconnectPolicy,
+            SmartStreamAuthConfigurator authConfigurator,
+            @Value("${angelone.ws.url:wss://smartapisocket.angelone.in/smart-stream}") String wsUrl,
+            @Value("${angelone.ws.heartbeat-interval-seconds:20}") int heartbeatIntervalSeconds
+    ) {
         this.jsonMapper = jsonMapper;
         this.brokerSession = brokerSession;
+        this.reconnectPolicy = reconnectPolicy;
+        this.authConfigurator = authConfigurator;
+        this.wsUrl = wsUrl;
+        this.heartbeatIntervalSeconds = heartbeatIntervalSeconds;
     }
 
     public boolean isConnected() {
@@ -94,26 +68,27 @@ public class SmartStreamConnection {
     }
 
     public int getReconnectAttempts() {
-        return reconnectAttempts.get();
+        return reconnectPolicy.getAttempts();
     }
 
-    /** No-op if already connected or the broker session has no JWT yet. */
+    /**
+     * No-op if already connected or the broker session has no JWT yet.
+     */
     public void connect(Listener tickListener) {
         if (connected.get() || brokerSession.jwtToken() == null) return;
 
         this.listener = tickListener;
-        intentionalDisconnect.set(false);
-        reconnectAttempts.set(0);
+        reconnectPolicy.markConnecting();
 
         ClientManager client = ClientManager.createClient(JdkClientContainer.class.getName());
-        client.getProperties().put(ClientProperties.RECONNECT_HANDLER, reconnectHandler);
+        client.getProperties().put(ClientProperties.RECONNECT_HANDLER, reconnectPolicy);
 
         ClientEndpointConfig config = ClientEndpointConfig.Builder.create()
-                .configurator(new AuthHeaderConfigurator())
+                .configurator(authConfigurator)
                 .build();
 
         try {
-            client.connectToServer(new SmartStreamEndpoint(), config, URI.create(WS_URL));
+            client.connectToServer(new SmartStreamEndpoint(), config, URI.create(wsUrl));
         } catch (Exception e) {
             log.error("WebSocket Connection Error", e);
         }
@@ -137,7 +112,7 @@ public class SmartStreamConnection {
     }
 
     public void disconnect() {
-        intentionalDisconnect.set(true);
+        reconnectPolicy.markIntentionalDisconnect();
         connected.set(false);
 
         wsLock.lock();
@@ -174,7 +149,7 @@ public class SmartStreamConnection {
             heartbeatTask.cancel(false);
         }
         heartbeatTask = scheduler.scheduleAtFixedRate(
-                this::sendHeartbeat, HEARTBEAT_INTERVAL_SECONDS, HEARTBEAT_INTERVAL_SECONDS, TimeUnit.SECONDS);
+                this::sendHeartbeat, heartbeatIntervalSeconds, heartbeatIntervalSeconds, TimeUnit.SECONDS);
     }
 
     private void sendHeartbeat() {
@@ -197,23 +172,17 @@ public class SmartStreamConnection {
         SmartStreamTickDecoder.decode(frame).ifPresent(local::onTick);
     }
 
-    /** Callbacks into whatever is consuming the stream. */
+    /**
+     * Callbacks into whatever is consuming the stream.
+     */
     public interface Listener {
 
         void onTick(SmartStreamTickDecoder.Tick tick);
 
-        /** Fired after a reconnect only, so subscriptions lost with the old session can be replayed. */
+        /**
+         * Fired after a reconnect only, so subscriptions lost with the old session can be replayed.
+         */
         void onReconnected();
-    }
-
-    private class AuthHeaderConfigurator extends ClientEndpointConfig.Configurator {
-        @Override
-        public void beforeRequest(Map<String, List<String>> headers) {
-            headers.put("Authorization", List.of(BEARER_PREFIX + brokerSession.jwtToken()));
-            headers.put("x-api-key", List.of(brokerSession.apiKey()));
-            headers.put("x-client-code", List.of(brokerSession.clientId()));
-            headers.put("x-feed-token", List.of(brokerSession.feedToken()));
-        }
     }
 
     private class SmartStreamEndpoint extends Endpoint {
@@ -231,10 +200,10 @@ public class SmartStreamConnection {
 
             startHeartbeat();
             Listener local = listener;
-            if (reconnectAttempts.get() > 0 && local != null) {
+            if (reconnectPolicy.getAttempts() > 0 && local != null) {
                 local.onReconnected();
             }
-            reconnectAttempts.set(0);
+            reconnectPolicy.resetAttempts();
             log.info("Smart Stream Connected and Heartbeat started");
         }
 

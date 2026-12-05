@@ -106,7 +106,9 @@ public class RupeezyServiceImpl implements RupeezyService, BrokerAuthService {
         rupeezyTokenStore.delete(userId);
     }
 
-    /** Rupeezy has no unattended login flow; the user must complete it themselves. */
+    /**
+     * Rupeezy has no unattended login flow; the user must complete it themselves.
+     */
     @Override
     public boolean supportsAutoLogin() {
         return false;

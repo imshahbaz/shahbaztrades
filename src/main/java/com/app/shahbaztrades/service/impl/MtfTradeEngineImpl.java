@@ -1,18 +1,16 @@
 package com.app.shahbaztrades.service.impl;
 
 import com.app.shahbaztrades.components.strategy.DailyTradingStrategy;
-import com.app.shahbaztrades.model.dto.analysis.TechnicalMetrics;
 import com.app.shahbaztrades.model.entity.Order;
 import com.app.shahbaztrades.service.MtfTradeEngine;
 import com.app.shahbaztrades.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 @Slf4j
@@ -22,21 +20,22 @@ public class MtfTradeEngineImpl implements MtfTradeEngine {
 
     private final OrderService orderService;
     private final DailyTradingStrategyRegistry dailyTradingStrategyRegistry;
+    private final AsyncTaskExecutor asyncTaskExecutor;
 
     @Override
     @Async("taskExecutor")
     public void initiateMtfOrders() {
-        // Shared across orders so one Yahoo lookup covers every order on the same symbol.
-        Map<String, TechnicalMetrics> metrics = new ConcurrentHashMap<>();
-        forEachTodayOrder("Initiate MTF", (strategy, order) -> strategy.initialiseTrade(order, metrics));
+        forEachTodayOrder("Initiate MTF", DailyTradingStrategy::initialiseTrade);
     }
 
     @Override
+    @Async("taskExecutor")
     public void updateMtfOrderStatus() {
         forEachTodayOrder("Update MTF Status", DailyTradingStrategy::updateTradeStatus);
     }
 
     @Override
+    @Async("taskExecutor")
     public void startTrading() {
         forEachTodayOrder("Start Trading", DailyTradingStrategy::startTrading);
     }
@@ -53,11 +52,13 @@ public class MtfTradeEngineImpl implements MtfTradeEngine {
         }
 
         for (var order : orders) {
-            try {
-                action.accept(dailyTradingStrategyRegistry.getStrategy(order.getStrategyName()), order);
-            } catch (Exception e) {
-                log.error("Error during {} for order {}", step, order.getId(), e);
-            }
+            asyncTaskExecutor.execute(() -> {
+                try {
+                    action.accept(dailyTradingStrategyRegistry.getStrategy(order.getStrategyName()), order);
+                } catch (Exception e) {
+                    log.error("Error during {} for order {}", step, order.getId(), e);
+                }
+            });
         }
     }
 }

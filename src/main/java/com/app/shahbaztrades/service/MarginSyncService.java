@@ -6,9 +6,13 @@ package com.app.shahbaztrades.service;
  */
 public interface MarginSyncService {
 
-    /** Imports Zerodha's MTF leverage file, enriches it with Rupeezy leverage, drops stale symbols. */
+    /**
+     * Imports Zerodha's MTF leverage file, enriches it with Rupeezy leverage, drops stale symbols.
+     */
     void syncMTF(byte[] fileBytes);
 
-    /** Fills in AngelOne instrument tokens for symbols that lack them. */
+    /**
+     * Fills in AngelOne instrument tokens for symbols that lack them.
+     */
     void syncAngelOneToken();
 }

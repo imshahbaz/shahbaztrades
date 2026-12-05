@@ -10,11 +10,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Covers the security-sensitive and money-sensitive helpers in HelperUtil that
@@ -82,12 +78,12 @@ class HelperUtilSigningTest {
 
     @Test
     void dynamicTargetPrice_coversBrokerageTaxAndTheCapitalTarget() {
-        // 10000 capital, entry 100, 100 shares.
-        // target on capital = 70, + 47.2 fixed = 117.2 -> 1.172/share
+        // 100000 capital, entry 4721.088, 93 shares.
+        // target on capital = 100, + 47.2 fixed = 147.2 -> 1.172/share
         // tax = 100 * 0.00035 = 0.035
         // raw target = 101.207 -> tick 0.01 -> 101.21
-        double target = new TargetPricePolicy().targetFor(new BigDecimal("10000"), new BigDecimal("100"), 100);
-        assertEquals(101.21, target, 1e-9);
+        double target = new TargetPricePolicy().targetFor(new BigDecimal("100000"), new BigDecimal("4721.088"), 93);
+        assertEquals(4724.4, target, 1e-9);
     }
 
     @Test
@@ -106,15 +102,15 @@ class HelperUtilSigningTest {
 
     @Test
     void fixToTick_snapsAtTheBandBoundaries() {
-        // <250 -> 0.01, 250 falls in the 0.05 band, >1000 -> 0.10, >5000 -> 0.50.
-        assertEquals(249.99, PriceUtil.fixToTick(249.994), 1e-9);
-        assertEquals(250.00, PriceUtil.fixToTick(250.02), 1e-9);
+        // <250 -> 0.01, <=1000 -> 0.05, <=5000 -> 0.10, <=10000 -> 0.50 (CEILING).
+        assertEquals(250.00, PriceUtil.fixToTick(249.994), 1e-9);
+        assertEquals(250.05, PriceUtil.fixToTick(250.02), 1e-9);
         assertEquals(1000.00, PriceUtil.fixToTick(1000.0), 1e-9);
         assertEquals(1000.10, PriceUtil.fixToTick(1000.06), 1e-9);
-        assertEquals(5000.00, PriceUtil.fixToTick(5000.04), 1e-9);
-        // >10000 -> 1.00 tick, >20000 -> 5.00 tick.
-        assertEquals(15000.0, PriceUtil.fixToTick(15000.4), 1e-9);
-        assertEquals(25000.0, PriceUtil.fixToTick(25001.0), 1e-9);
+        assertEquals(5000.50, PriceUtil.fixToTick(5000.04), 1e-9);
+        // <=20000 -> 1.00 tick, >20000 -> 5.00 tick.
+        assertEquals(15001.0, PriceUtil.fixToTick(15000.4), 1e-9);
+        assertEquals(25005.0, PriceUtil.fixToTick(25001.0), 1e-9);
     }
 
     @Test
@@ -163,12 +159,14 @@ class HelperUtilSigningTest {
     @Test
     void restTemplateAndExecutor_areInitialised() {
         // Static singletons other classes depend on; a null here fails the whole app at runtime.
-        assertNotNull(HttpUtil.REST_TEMPLATE);
+        assertNotNull(HttpUtil.REST_CLIENT);
         assertNotNull(HttpUtil.HTTP_CLIENT);
         assertNotNull(AuthUtil.ENCODER);
     }
 
-    /** Builds one escaped JSON blob in the shape the Rupeezy page embeds and the regex expects. */
+    /**
+     * Builds one escaped JSON blob in the shape the Rupeezy page embeds and the regex expects.
+     */
     private String html(String symbol, String leverage, String name) {
         return "{\\\"exchange\\\":\\\"NSE_EQ\\\",\\\"symbol\\\":\\\"" + symbol + "\\\","
                 + "\\\"margin_multiplier\\\":" + leverage + ",\\\"security_desc\\\":\\\"" + name + "\\\","

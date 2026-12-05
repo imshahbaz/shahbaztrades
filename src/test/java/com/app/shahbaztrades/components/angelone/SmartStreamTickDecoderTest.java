@@ -15,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SmartStreamTickDecoderTest {
 
-    /** Builds an LTP-mode frame the way AngelOne sends it: mode byte, token at 2, price in paise at 43. */
+    /**
+     * Builds an LTP-mode frame the way AngelOne sends it: mode byte, token at 2, price in paise at 43.
+     */
     private static ByteBuffer frame(byte mode, String token, int ltpInPaise, int length) {
         ByteBuffer buffer = ByteBuffer.allocate(length).order(ByteOrder.LITTLE_ENDIAN);
         buffer.put(0, mode);

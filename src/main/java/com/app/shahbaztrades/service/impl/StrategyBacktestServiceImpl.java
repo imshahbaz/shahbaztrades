@@ -31,7 +31,9 @@ import java.util.Map;
 public class StrategyBacktestServiceImpl implements StrategyBacktestService {
 
     private static final int LOOKBACK_DAYS = 30;
-    /** A trade counts as a win if the day's high cleared the open by this much. */
+    /**
+     * A trade counts as a win if the day's high cleared the open by this much.
+     */
     private static final double SUCCESS_THRESHOLD = 1.006;
 
     private final StrategyService strategyService;
@@ -114,7 +116,9 @@ public class StrategyBacktestServiceImpl implements StrategyBacktestService {
         }
     }
 
-    /** Caches the miss as well, so a symbol with no history is not fetched once per signal. */
+    /**
+     * Caches the miss as well, so a symbol with no history is not fetched once per signal.
+     */
     private Map<LocalDate, Candle> getOrFetchHistoricalData(
             String symbol,
             String token,

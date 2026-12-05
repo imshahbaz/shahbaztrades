@@ -16,15 +16,21 @@ public sealed interface Ltp {
         return new Price(price);
     }
 
-    /** A price seen on the live feed. Always positive: the decoder discards non-positive ticks. */
+    /**
+     * A price seen on the live feed. Always positive: the decoder discards non-positive ticks.
+     */
     record Price(double value) implements Ltp {
     }
 
-    /** The feed is up, but no tick has arrived for this token yet. Subscribing and waiting may help. */
+    /**
+     * The feed is up, but no tick has arrived for this token yet. Subscribing and waiting may help.
+     */
     record NotSubscribed() implements Ltp {
     }
 
-    /** The websocket is down, so no token can have a price. Subscribing and waiting will not help. */
+    /**
+     * The websocket is down, so no token can have a price. Subscribing and waiting will not help.
+     */
     record FeedDown() implements Ltp {
     }
 }

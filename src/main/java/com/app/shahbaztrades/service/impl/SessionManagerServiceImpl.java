@@ -9,8 +9,8 @@ import com.app.shahbaztrades.service.*;
 import com.app.shahbaztrades.util.Constants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -95,7 +95,10 @@ public class SessionManagerServiceImpl implements SessionManagerService {
         zerodhaAutoLoginService.autoConnectZerodhaSession(userService.findByUserIdOrEmailOrMobile(userDto.getUserId(), "", 0L));
         return true;
     }
-    /** Brokers we can log in for go to auto-login; the rest have to be nudged to do it themselves. */
+
+    /**
+     * Brokers we can log in for go to auto-login; the rest have to be nudged to do it themselves.
+     */
     private void partition(BrokerType broker, long userId, Set<Long> autoLogin, Set<Long> toRemind) {
         if (brokerAuthServiceFactory.forBroker(broker).supportsAutoLogin()) {
             autoLogin.add(userId);

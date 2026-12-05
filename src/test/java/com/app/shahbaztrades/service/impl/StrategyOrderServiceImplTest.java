@@ -25,17 +25,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class StrategyOrderServiceImplTest {
@@ -188,7 +180,10 @@ class StrategyOrderServiceImplTest {
 
         ArgumentCaptor<Query> query = ArgumentCaptor.forClass(Query.class);
         verify(mongoTemplate).find(query.capture(), eq(StrategyOrder.class));
-        assertTrue(query.getValue().getQueryObject().toJson().contains("userId"));
+        var queryObject = query.getValue().getQueryObject();
+        assertEquals(4L, queryObject.get(StrategyOrder.Fields.userId));
+        var dateBounds = (org.bson.Document) queryObject.get(StrategyOrder.Fields.date);
+        assertEquals(DateUtil.getTodayDate().atStartOfDay(DateUtil.IST_ZONE).toInstant(), dateBounds.get("$gte"));
     }
 
     @Test
