@@ -3,7 +3,7 @@ package com.app.shahbaztrades.util;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -18,7 +18,9 @@ public final class HttpUtil {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
 
-    public static final RestTemplate REST_TEMPLATE = new RestTemplate(requestFactory(Duration.ofSeconds(15)));
+    public static final RestClient REST_CLIENT = RestClient.builder()
+            .requestFactory(requestFactory(Duration.ofSeconds(15)))
+            .build();
 
     /**
      * Read timeouts differ per upstream, so each client supplies its own.

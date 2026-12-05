@@ -159,7 +159,7 @@ class HelperUtilSigningTest {
     @Test
     void restTemplateAndExecutor_areInitialised() {
         // Static singletons other classes depend on; a null here fails the whole app at runtime.
-        assertNotNull(HttpUtil.REST_TEMPLATE);
+        assertNotNull(HttpUtil.REST_CLIENT);
         assertNotNull(HttpUtil.HTTP_CLIENT);
         assertNotNull(AuthUtil.ENCODER);
     }
