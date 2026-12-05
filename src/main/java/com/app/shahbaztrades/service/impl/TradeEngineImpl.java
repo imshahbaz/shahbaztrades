@@ -1,7 +1,7 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.polling.PollingHelper;
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
+import com.app.shahbaztrades.components.polling.PollingHelper;
 import com.app.shahbaztrades.components.trading.ContinuousTradeExecutor;
 import com.app.shahbaztrades.components.trading.TradeCandidateSelector;
 import com.app.shahbaztrades.model.dto.chartink.ChartInkBacktestMarginDto;
@@ -17,9 +17,9 @@ import com.app.shahbaztrades.util.Cache;
 import com.app.shahbaztrades.util.DateUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -42,11 +42,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @RequiredArgsConstructor
 public class TradeEngineImpl implements TradeEngine {
 
-    /** A signal is only actionable between these offsets from its own market time. */
+    /**
+     * A signal is only actionable between these offsets from its own market time.
+     */
     private static final int SIGNAL_WINDOW_OPEN_MINUTES = 15;
     private static final int SIGNAL_WINDOW_CLOSE_MINUTES = 23;
 
-    /** Orders currently being traded, keyed by strategy-order id. Guards against duplicate signals. */
+    /**
+     * Orders currently being traded, keyed by strategy-order id. Guards against duplicate signals.
+     */
     private final Cache<String, Boolean> activeOrders = new Cache<>();
     private final Cache<String, List<StrategyOrder>> strategyOrders = new Cache<>();
     private final StrategyOrderService strategyOrderService;
@@ -122,7 +126,9 @@ public class TradeEngineImpl implements TradeEngine {
         }
     }
 
-    /** Scans newest first: an older signal is only used when nothing fresher is in the window. */
+    /**
+     * Scans newest first: an older signal is only used when nothing fresher is in the window.
+     */
     private ChartInkBacktestMarginDto mostRecentActionableSignal(ChartInkSignalEvent event, LocalDateTime now) {
         for (int i = event.signals().size() - 1; i >= 0; i--) {
             var signal = event.signals().get(i);

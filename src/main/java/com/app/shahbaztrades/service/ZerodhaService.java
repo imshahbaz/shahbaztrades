@@ -15,10 +15,14 @@ import com.app.shahbaztrades.model.entity.User;
  */
 public interface ZerodhaService {
 
-    /** Exchanges a request token for an access token and stores it for the trading day. */
+    /**
+     * Exchanges a request token for an access token and stores it for the trading day.
+     */
     void login(BrokerLoginDto request);
 
-    /** Reports whether the stored session still authenticates, for the login screen. */
+    /**
+     * Reports whether the stored session still authenticates, for the login screen.
+     */
     ApiResponse<String> getAuth(UserDto userDto);
 
     Long setConfig(User.ZerodhaConfig config, UserDto userDto);

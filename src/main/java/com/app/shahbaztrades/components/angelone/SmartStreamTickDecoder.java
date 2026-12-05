@@ -15,14 +15,20 @@ import java.util.Optional;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SmartStreamTickDecoder {
 
-    /** Frames shorter than this cannot carry an LTP field. */
+    /**
+     * Frames shorter than this cannot carry an LTP field.
+     */
     static final int MIN_FRAME_LENGTH = 51;
-    /** Subscription mode 1 (LTP). Other modes carry a different layout and are ignored. */
+    /**
+     * Subscription mode 1 (LTP). Other modes carry a different layout and are ignored.
+     */
     static final byte LTP_MODE = 1;
     private static final int TOKEN_OFFSET = 2;
     private static final int TOKEN_LENGTH = 25;
     private static final int LTP_OFFSET = 43;
-    /** The wire format sends prices in paise. */
+    /**
+     * The wire format sends prices in paise.
+     */
     private static final double PAISE_PER_RUPEE = 100.0;
 
     /**

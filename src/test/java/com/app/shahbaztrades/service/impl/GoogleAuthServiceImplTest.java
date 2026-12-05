@@ -1,48 +1,38 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.model.entity.ServerConfigurations;
-import com.app.shahbaztrades.components.auth.GoogleAuthUtils;
+import com.app.shahbaztrades.components.auth.GoogleIdTokenVerifier;
+import com.app.shahbaztrades.components.auth.GoogleOAuthClient;
 import com.app.shahbaztrades.components.auth.SessionCookieIssuer;
 import com.app.shahbaztrades.config.security.JwtService;
 import com.app.shahbaztrades.exceptions.BadRequestException;
 import com.app.shahbaztrades.exceptions.NotFoundException;
 import com.app.shahbaztrades.exceptions.UnauthorizedException;
 import com.app.shahbaztrades.model.dto.UserDto;
-import com.app.shahbaztrades.model.dto.auth.AuthRequest;
 import com.app.shahbaztrades.model.dto.auth.GoogleUser;
+import com.app.shahbaztrades.model.entity.ServerConfigurations;
 import com.app.shahbaztrades.model.entity.User;
 import com.app.shahbaztrades.model.enums.UserRole;
 import com.app.shahbaztrades.repo.redis.AuthDataRedisRepo;
 import com.app.shahbaztrades.service.MongoConfigService;
 import com.app.shahbaztrades.service.UserService;
 import com.app.shahbaztrades.util.AuthUtil;
-import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.core.env.Environment;
-import org.springframework.http.HttpHeaders;
+
 import java.time.Duration;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-/** The Google sign-in flows, split out of AuthServiceImplTest alongside the production split. */
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+/**
+ * The Google sign-in flows, split out of AuthServiceImplTest alongside the production split.
+ */
 @ExtendWith(MockitoExtension.class)
 class GoogleAuthServiceImplTest {
 
@@ -53,7 +43,9 @@ class GoogleAuthServiceImplTest {
     @Mock
     private MongoConfigService mongoConfigService;
     @Mock
-    private GoogleAuthUtils googleAuthUtils;
+    private GoogleIdTokenVerifier googleIdTokenVerifier;
+    @Mock
+    private GoogleOAuthClient googleOAuthClient;
     @Mock
     private JwtService jwtService;
     @Mock
@@ -68,8 +60,8 @@ class GoogleAuthServiceImplTest {
     @BeforeEach
     void setUp() {
         // Run the async hand-off inline so the tests observe its effects deterministically.
-        service = new GoogleAuthServiceImpl(userService, mongoConfigService, googleAuthUtils, jwtService,
-                sessionCookieIssuer, authDataRedisRepo, userAuthDataRedisRepo,
+        service = new GoogleAuthServiceImpl(userService, mongoConfigService, googleIdTokenVerifier, googleOAuthClient,
+                jwtService, sessionCookieIssuer, authDataRedisRepo, userAuthDataRedisRepo,
                 new org.springframework.core.task.support.TaskExecutorAdapter(Runnable::run));
     }
 
@@ -94,7 +86,7 @@ class GoogleAuthServiceImplTest {
     void validateGoogleToken_nativeFlowIssuesAJwtAndCookieImmediately() {
         stubConfig();
         var gUser = GoogleUser.builder().email("jane@example.com").name("Jane").build();
-        when(googleAuthUtils.validateIdToken("id-token")).thenReturn(gUser);
+        when(googleIdTokenVerifier.validateIdToken("id-token")).thenReturn(gUser);
         when(userService.findOrCreateGoogleUser(gUser)).thenReturn(user());
         when(jwtService.generateToken(any(UserDto.class))).thenReturn("jwt-token");
         when(sessionCookieIssuer.issue("jwt-token")).thenReturn("auth_token=jwt-token; Path=/");
@@ -107,7 +99,7 @@ class GoogleAuthServiceImplTest {
 
     @Test
     void validateGoogleToken_nativeFlowRejectsAnInvalidIdToken() {
-        when(googleAuthUtils.validateIdToken("bad")).thenReturn(null);
+        when(googleIdTokenVerifier.validateIdToken("bad")).thenReturn(null);
 
         assertThrows(BadRequestException.class, () -> service.validateGoogleToken("bad", true));
     }

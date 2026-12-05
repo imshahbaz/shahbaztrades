@@ -1,6 +1,6 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.angelone.AngelOneClient;
+import com.app.shahbaztrades.components.angelone.AngelOneAuthClient;
 import com.app.shahbaztrades.components.angelone.SmartApiFeignClient;
 import com.app.shahbaztrades.model.dto.angelone.websocket.AngelOneLoginResponse;
 import com.app.shahbaztrades.repo.redis.AngelOneLoginDataRedisRepo;
@@ -24,12 +24,14 @@ public class AngelOneSessionService implements BrokerSession {
 
     private static final String LOGIN_CACHE_KEY = "oneklik";
 
-    private final AngelOneClient angelOneClient;
+    private final AngelOneAuthClient angelOneClient;
     private final MongoConfigService mongoConfigService;
     private final SmartApiFeignClient smartApiFeignClient;
     private final AngelOneLoginDataRedisRepo<AngelOneLoginResponse.LoginData> angelOneLoginDataRedisRepo;
 
-    /** Held in memory for the session; re-established on startup and whenever the broker rejects them. */
+    /**
+     * Held in memory for the session; re-established on startup and whenever the broker rejects them.
+     */
     private volatile String jwtToken;
     private volatile String feedToken;
 

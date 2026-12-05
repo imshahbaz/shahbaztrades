@@ -1,6 +1,6 @@
 package com.app.shahbaztrades.service.impl;
 
-import com.app.shahbaztrades.components.angelone.AngelOneClient;
+import com.app.shahbaztrades.components.angelone.AngelOneScripMasterClient;
 import com.app.shahbaztrades.components.rupeezy.RupeezyMarginParser;
 import com.app.shahbaztrades.components.rupeezy.RupeezyWebClient;
 import com.app.shahbaztrades.model.entity.Margin;
@@ -43,7 +43,7 @@ public class MarginSyncServiceImpl implements MarginSyncService {
     private final MongoConfigService mongoConfigService;
     private final JsonMapper jsonMapper;
     private final MongoTemplate mongoTemplate;
-    private final AngelOneClient angelOneClient;
+    private final AngelOneScripMasterClient angelOneClient;
     private final RupeezyWebClient rupeezyWebClient;
 
     @Override

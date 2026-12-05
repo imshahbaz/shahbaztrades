@@ -1,12 +1,9 @@
 package com.app.shahbaztrades.components.strategy;
 
-import com.app.shahbaztrades.model.dto.analysis.TechnicalMetrics;
 import com.app.shahbaztrades.model.entity.Order;
 import com.app.shahbaztrades.model.enums.OrderStatus;
 import com.zerodhatech.kiteconnect.utils.Constants;
 import org.apache.commons.lang3.StringUtils;
-
-import java.util.Map;
 
 public interface DailyTradingStrategy {
 
@@ -25,7 +22,7 @@ public interface DailyTradingStrategy {
 
     String getName();
 
-    void initialiseTrade(Order order, Map<String, TechnicalMetrics> metrics);
+    void initialiseTrade(Order order);
 
     void updateTradeStatus(Order order);
 

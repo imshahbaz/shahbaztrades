@@ -49,7 +49,9 @@ public class TradeNotifier {
                 String.format(Constants.NOTIFICATION_MESSAGE_SELL_SL, quantity, symbol, price));
     }
 
-    /** Entry filled but the exit could not be placed: the user has an unprotected position. */
+    /**
+     * Entry filled but the exit could not be placed: the user has an unprotected position.
+     */
     public void orphanedPosition(long userId, int quantity, String symbol) {
         publish(userId, Constants.NOTIFICATION_TITLE_BUY,
                 String.format(Constants.NOTIFICATION_MESSAGE_ORPHANED_POSITION, quantity, symbol));

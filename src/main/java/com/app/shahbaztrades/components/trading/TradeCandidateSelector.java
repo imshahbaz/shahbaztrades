@@ -30,7 +30,9 @@ public class TradeCandidateSelector {
     private final MarketFeed marketFeed;
     private final BrokerMarginPolicyFactory brokerMarginPolicyFactory;
 
-    /** @return the chosen stock and quantity, or null if nothing in the signal is tradable. */
+    /**
+     * @return the chosen stock and quantity, or null if nothing in the signal is tradable.
+     */
     public TargetStockResult select(ChartInkBacktestMarginDto signal, BigDecimal orderAmount, BrokerType brokerType) {
         try {
             var policy = brokerMarginPolicyFactory.getPolicy(brokerType);
@@ -71,7 +73,9 @@ public class TradeCandidateSelector {
         return quantity > 0 ? new TargetStockResult(target, quantity) : null;
     }
 
-    /** @return the live price, or null if the feed is down or the token never ticked. */
+    /**
+     * @return the live price, or null if the feed is down or the token never ticked.
+     */
     private Double resolveLtp(String token) throws InterruptedException {
         return switch (marketFeed.getLtp(token)) {
             case Ltp.Price(double value) -> value;

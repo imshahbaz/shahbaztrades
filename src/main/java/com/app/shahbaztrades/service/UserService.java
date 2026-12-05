@@ -22,9 +22,13 @@ public interface UserService {
 
     List<User> findByIds(Set<Long> userIds);
 
-    /** @return false when no such user exists. */
+    /**
+     * @return false when no such user exists.
+     */
     boolean updateZerodhaConfig(long userId, User.ZerodhaConfig config);
 
-    /** @return false when no such user exists. */
+    /**
+     * @return false when no such user exists.
+     */
     boolean updateRupeezyConfig(long userId, User.RupeezyConfig config);
 }

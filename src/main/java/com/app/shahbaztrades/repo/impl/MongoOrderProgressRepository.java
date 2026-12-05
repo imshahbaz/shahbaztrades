@@ -24,7 +24,6 @@ public class MongoOrderProgressRepository implements OrderProgressRepository {
         Update update = new Update()
                 .set(Order.Fields.entry, order.getEntry())
                 .set(Order.Fields.exit, order.getExit())
-                .set(Order.Fields.atr, order.getAtr())
                 .set(Order.Fields.orderStatus, order.getOrderStatus());
 
         try {

@@ -13,12 +13,18 @@ import java.util.Set;
  */
 public interface ZerodhaAutoLoginService {
 
-    /** Auto-logs in whoever has it enabled, and nudges the rest to log in themselves. */
+    /**
+     * Auto-logs in whoever has it enabled, and nudges the rest to log in themselves.
+     */
     void autoLogin(Set<Long> userIds);
 
-    /** Asks the session manager for a token, if this user has auto-login configured. */
+    /**
+     * Asks the session manager for a token, if this user has auto-login configured.
+     */
     void autoConnectZerodhaSession(User user);
 
-    /** Consumes the session manager's callback and stores the resulting token. */
+    /**
+     * Consumes the session manager's callback and stores the resulting token.
+     */
     void sessionManagerCallback(ZerodhaLoginResponseDTO request);
 }

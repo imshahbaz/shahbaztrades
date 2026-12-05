@@ -1,7 +1,6 @@
 package com.app.shahbaztrades.components.strategy.impl;
 
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
-import com.app.shahbaztrades.components.analysis.TechnicalMetricsProvider;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.strategy.AbstractDailyTradingStrategy;
 import com.app.shahbaztrades.components.trading.TradeNotifier;
@@ -22,9 +21,9 @@ public class TrailingProfitStrategy extends AbstractDailyTradingStrategy {
     private final TradeWatchdog tradeWatchdog;
 
     public TrailingProfitStrategy(OrderProgressRepository orderProgressRepository, TradeNotifier tradeNotifier,
-                                     OrderRouterFactory orderRouterFactory, MarketFeed marketFeed,
-                                     TechnicalMetricsProvider technicalMetricsProvider, TradeWatchdog tradeWatchdog) {
-        super(orderProgressRepository, tradeNotifier, orderRouterFactory, marketFeed, technicalMetricsProvider);
+                                  OrderRouterFactory orderRouterFactory, MarketFeed marketFeed,
+                                  TradeWatchdog tradeWatchdog) {
+        super(orderProgressRepository, tradeNotifier, orderRouterFactory, marketFeed);
         this.tradeWatchdog = tradeWatchdog;
     }
 

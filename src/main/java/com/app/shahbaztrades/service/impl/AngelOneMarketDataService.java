@@ -27,12 +27,11 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
-import static com.app.shahbaztrades.util.Constants.AO_DATE_FORMATTER;
-import static com.app.shahbaztrades.util.Constants.AO_FIFTEEN_MINUTE_INTERVAL;
-import static com.app.shahbaztrades.util.Constants.AO_ONE_DAY_INTERVAL;
-import static com.app.shahbaztrades.util.Constants.BEARER_PREFIX;
+import static com.app.shahbaztrades.util.Constants.*;
 
-/** REST-side AngelOne market data, cached in Redis. */
+/**
+ * REST-side AngelOne market data, cached in Redis.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

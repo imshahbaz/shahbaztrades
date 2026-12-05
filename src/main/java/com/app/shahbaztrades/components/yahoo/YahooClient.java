@@ -1,11 +1,11 @@
 package com.app.shahbaztrades.components.yahoo;
 
-import com.app.shahbaztrades.util.HttpUtil;
 import com.app.shahbaztrades.model.dto.market.Candle;
 import com.app.shahbaztrades.model.dto.yahoo.YahooChartResponse;
 import com.app.shahbaztrades.model.enums.YahooTimeRange;
 import com.app.shahbaztrades.repo.redis.YahooMonthlyHistoricalDataRepo;
 import com.app.shahbaztrades.util.DateUtil;
+import com.app.shahbaztrades.util.HttpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;

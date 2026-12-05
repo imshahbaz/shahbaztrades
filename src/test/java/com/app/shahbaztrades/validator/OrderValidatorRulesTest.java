@@ -10,12 +10,11 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** Covers validateOrder / validateBroker / validateForDelete, which OrderValidatorTest does not. */
+/**
+ * Covers validateOrder / validateBroker / validateForDelete, which OrderValidatorTest does not.
+ */
 class OrderValidatorRulesTest {
 
     private Order order(String strategyName, BigDecimal targetPercentage) {
@@ -38,6 +37,7 @@ class OrderValidatorRulesTest {
 
     @Test
     void validateOrder_targetProfitAcceptsPercentagesInsideTheBand() {
+        assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.19"))));
         assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.4"))));
         assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("20"))));
         assertDoesNotThrow(() -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("5.5"))));
@@ -45,9 +45,9 @@ class OrderValidatorRulesTest {
 
     @Test
     void validateOrder_targetProfitRejectsPercentagesOutsideTheBand() {
-        // Below 0.4% the target is eaten by brokerage; above 20% it is not a same-day exit.
+        // Below 0.19% or above 20% is outside the configured band.
         assertThrows(BadRequestException.class,
-                () -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.39"))));
+                () -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("0.18"))));
         assertThrows(BadRequestException.class,
                 () -> OrderValidator.validateOrder(order("TARGET PROFIT", new BigDecimal("20.01"))));
     }

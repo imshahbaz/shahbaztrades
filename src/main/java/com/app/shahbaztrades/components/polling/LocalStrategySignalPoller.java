@@ -1,11 +1,12 @@
 package com.app.shahbaztrades.components.polling;
 
 import com.app.shahbaztrades.components.marketdata.BarSeriesStore;
+import com.app.shahbaztrades.components.strategy.StrategyRegistry;
 import com.app.shahbaztrades.model.dto.chartink.ChartInkBacktestMarginDto;
 import com.app.shahbaztrades.model.dto.chartink.ChartInkSignalEvent;
 import com.app.shahbaztrades.model.enums.PollerType;
-import com.app.shahbaztrades.components.strategy.StrategyRegistry;
 import com.app.shahbaztrades.util.DateUtil;
+import com.app.shahbaztrades.util.LoggingHelper;
 import com.app.shahbaztrades.util.MarketSlots;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +20,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-/** Evaluates strategies against our own bar series, on the bar boundary itself. */
+/**
+ * Evaluates strategies against our own bar series, on the bar boundary itself.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -27,7 +30,9 @@ public class LocalStrategySignalPoller implements SignalPoller {
 
     private static final Set<LocalTime> SLOTS =
             MarketSlots.every(LocalTime.of(9, 30), LocalTime.of(15, 0), Duration.ofMinutes(15));
-    /** Lets the closing tick land in the series before it is read. */
+    /**
+     * Lets the closing tick land in the series before it is read.
+     */
     private static final long BAR_SETTLE_SECONDS = 1;
     private static final int BAR_MINUTES = 15;
 
@@ -63,12 +68,13 @@ public class LocalStrategySignalPoller implements SignalPoller {
                 return;
             }
 
-            log.info("Complete manual signals list: {} for strategy: {}", signals, strategyName);
             // Stamped at the bar that just closed, matching how ChartInk timestamps its signals.
             eventPublisher.publishEvent(new ChartInkSignalEvent(strategyName, List.of(ChartInkBacktestMarginDto.builder()
                     .marketTime(DateUtil.getCurrentDateTime().minusMinutes(BAR_MINUTES))
                     .margins(signals)
                     .build())));
+
+            LoggingHelper.logSignalsTable(strategyName, signals);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             log.warn("Manual fetch interrupted", e);

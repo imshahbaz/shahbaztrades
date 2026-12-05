@@ -104,7 +104,9 @@ public class ZerodhaServiceImpl implements ZerodhaService, BrokerAuthService {
         zerodhaClientFactory.evict(userId);
     }
 
-    /** Zerodha supports unattended TOTP login via the session manager. */
+    /**
+     * Zerodha supports unattended TOTP login via the session manager.
+     */
     @Override
     public boolean supportsAutoLogin() {
         return true;
