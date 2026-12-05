@@ -2,58 +2,33 @@ package com.app.shahbaztrades.components.chartink;
 
 import com.app.shahbaztrades.util.Constants;
 import com.app.shahbaztrades.util.HttpUtil;
-import org.jsoup.Connection;
-import org.jsoup.Jsoup;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
-import java.io.IOException;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Component
 public class ChartinkClient {
 
-    private static final String TOKEN_KEY = "XSRF-TOKEN";
     private static final String BASE_URL = "https://chartink.com";
     private final RestClient restClient;
-    private volatile String cookieHeaderValue = "";
+    private final ChartinkSessionProvider sessionProvider;
 
-    public ChartinkClient() {
-        this.restClient = RestClient.builder()
+    public ChartinkClient(RestClient.Builder restClientBuilder, ChartinkSessionProvider sessionProvider) {
+        this.restClient = restClientBuilder
                 .baseUrl(BASE_URL)
                 .defaultHeader("Accept", "application/json")
                 .requestFactory(HttpUtil.requestFactory(Duration.ofSeconds(25)))
                 .build();
+        this.sessionProvider = sessionProvider;
     }
 
     public String fetchCsrfToken() {
-        Connection.Response res;
-        try {
-            res = Jsoup.connect(BASE_URL)
-                    .userAgent(Constants.DEFAULT_UA)
-                    .method(Connection.Method.GET)
-                    .execute();
-        } catch (IOException e) {
-            return null;
-        }
-
-        String rawCookie = res.cookie(TOKEN_KEY);
-        if (rawCookie == null) {
-            return null;
-        }
-
-        cookieHeaderValue = res.cookies().entrySet().stream()
-                .map(e -> e.getKey() + "=" + e.getValue())
-                .collect(Collectors.joining("; "));
-
-        return URLDecoder.decode(rawCookie, StandardCharsets.UTF_8);
+        return sessionProvider.fetchCsrfToken();
     }
 
     public String fetchData(String token, Map<String, String> payload) {
@@ -71,7 +46,7 @@ public class ChartinkClient {
         return restClient.post()
                 .uri(endpoint)
                 .header("X-XSRF-TOKEN", token)
-                .header("Cookie", cookieHeaderValue)
+                .header("Cookie", sessionProvider.cookieHeader())
                 .header("User-Agent", Constants.DEFAULT_UA)
                 .header("Referer", BASE_URL + "/")
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
