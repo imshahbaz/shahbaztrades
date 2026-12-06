@@ -290,7 +290,9 @@ class TradeCompletionFunctionalTest {
 
         @Bean
         TradeWatchdog tradeWatchdog(ApplicationEventPublisher publisher) {
-            return new TradeWatchdog(publisher);
+            var targetWatcher = new com.app.shahbaztrades.components.observer.TargetTradeWatcher(publisher);
+            var mtfWatcher = new com.app.shahbaztrades.components.observer.MtfTradeWatcher(publisher);
+            return new TradeWatchdog(targetWatcher, mtfWatcher, List.of(targetWatcher, mtfWatcher));
         }
 
         @Bean
