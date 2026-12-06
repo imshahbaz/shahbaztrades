@@ -1,42 +1,28 @@
 package com.app.shahbaztrades.components.yahoo;
 
 import com.app.shahbaztrades.model.dto.market.Candle;
-import com.app.shahbaztrades.model.dto.yahoo.YahooChartResponse;
 import com.app.shahbaztrades.model.enums.YahooTimeRange;
 import com.app.shahbaztrades.repo.redis.YahooMonthlyHistoricalDataRepo;
 import com.app.shahbaztrades.util.DateUtil;
-import com.app.shahbaztrades.util.HttpUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class YahooClient {
 
-    private static final String BASE_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
-    private final RestClient restClient;
-    private final YahooMonthlyHistoricalDataRepo<List<Candle>> yahooMonthlyHistoricalDataRepo;
+    private static final String DAILY_INTERVAL = "1d";
 
-    public YahooClient(YahooMonthlyHistoricalDataRepo<List<Candle>> yahooMonthlyHistoricalDataRepo) {
-        this.yahooMonthlyHistoricalDataRepo = yahooMonthlyHistoricalDataRepo;
-        this.restClient = RestClient.builder()
-                .baseUrl(BASE_URL)
-                .requestFactory(HttpUtil.requestFactory(Duration.ofSeconds(15)))
-                .defaultHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36")
-                .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
-                .build();
-    }
+    private final YahooChartHttpClient yahooChartHttpClient;
+    private final YahooChartMapper yahooChartMapper;
+    private final YahooMonthlyHistoricalDataRepo<List<Candle>> yahooMonthlyHistoricalDataRepo;
 
     public List<Candle> getMonthlyHistoricalData(String symbol) {
         List<Candle> cached = yahooMonthlyHistoricalDataRepo.get(symbol);
@@ -56,7 +42,7 @@ public class YahooClient {
         }
 
         try {
-            return fetchAndCache(symbol, YahooTimeRange.RANGE_1MO.getValue());
+            return fetchAndCache(symbol, YahooTimeRange.RANGE_1MO.getValue(), DAILY_INTERVAL);
         } finally {
             if (lock.isLocked() && lock.isHeldByCurrentThread()) {
                 lock.unlock();
@@ -64,7 +50,7 @@ public class YahooClient {
         }
     }
 
-    private List<Candle> fetchAndCache(String symbol, String timeRange) {
+    private List<Candle> fetchAndCache(String symbol, String timeRange, String interval) {
         try {
             List<Candle> cached = yahooMonthlyHistoricalDataRepo.get(symbol);
             if (cached != null) {
@@ -72,19 +58,9 @@ public class YahooClient {
             }
 
             log.info("Fetching fresh historical data from Yahoo for: {}", symbol);
-            YahooChartResponse response = restClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/{symbol}.NS")
-                            .queryParam("range", timeRange)
-                            .queryParam("interval", "1d")
-                            .build(symbol))
-                    .retrieve()
-                    .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
-                            (_, resp) ->
-                                    log.error("Yahoo API Error: {} {}", resp.getStatusCode(), resp.getStatusText()))
-                    .body(YahooChartResponse.class);
+            var response = yahooChartHttpClient.fetchChart(symbol, timeRange, interval);
 
-            List<Candle> list = (response != null) ? parseResponse(response) : Collections.emptyList();
+            List<Candle> list = yahooChartMapper.toCandles(response);
             if (!list.isEmpty()) {
                 Collections.reverse(list);
                 yahooMonthlyHistoricalDataRepo.set(symbol, list, DateUtil.getDurationUntilMarketOpen(Duration.ofMinutes(10)));
@@ -96,40 +72,4 @@ public class YahooClient {
             return Collections.emptyList();
         }
     }
-
-    private List<Candle> parseResponse(YahooChartResponse response) {
-        if (response.getChart() == null || response.getChart().getResult() == null) {
-            return Collections.emptyList();
-        }
-
-        var resultData = response.getChart().getResult().getFirst();
-        var timestamps = resultData.getTimestamp();
-        var quote = resultData.getIndicators().getQuote().getFirst();
-
-        List<Candle> list = new ArrayList<>();
-
-        for (int i = 0; i < timestamps.size(); i++) {
-            Long vol = quote.getVolume().get(i);
-            Double open = quote.getOpen().get(i);
-
-            if (vol != null && vol > 0 && open != null && open != 0) {
-                list.add(Candle.builder()
-                        .open(round(open))
-                        .high(round(quote.getHigh().get(i)))
-                        .low(round(quote.getLow().get(i)))
-                        .close(round(quote.getClose().get(i)))
-                        .timestamp(Instant.ofEpochSecond(timestamps.get(i)).atZone(DateUtil.IST_ZONE))
-                        .build());
-            }
-        }
-
-        Collections.reverse(list);
-        return list;
-    }
-
-    private double round(Double value) {
-        return (value == null) ? 0.0 :
-                BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
-    }
-
 }

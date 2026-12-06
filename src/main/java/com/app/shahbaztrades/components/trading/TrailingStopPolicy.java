@@ -4,11 +4,12 @@ import com.app.shahbaztrades.util.PriceUtil;
 import org.springframework.stereotype.Component;
 
 @Component
-public class TrailingStopPolicy {
+public class TrailingStopPolicy implements TrailingStopDecisionPolicy {
 
     private static final double PROFIT_ACTIVATION_MULTIPLIER = 1.004;
     private static final double STOP_LOSS_TRIGGER_MULTIPLIER = 1.01;
 
+    @Override
     public StopLossAction trailingAction(double ltp, double buyPrice,
                                          boolean hasNoExitOrder, boolean marketClosing) {
         boolean reachedProfitThreshold = ltp > buyPrice * PROFIT_ACTIVATION_MULTIPLIER;
@@ -24,6 +25,7 @@ public class TrailingStopPolicy {
         return StopLossAction.NONE;
     }
 
+    @Override
     public double stopLossPrice(double buyPrice) {
         return PriceUtil.fixToTick(buyPrice * PROFIT_ACTIVATION_MULTIPLIER);
     }

@@ -27,18 +27,27 @@ public abstract class AbstractContinuousTradingStrategy implements ContinuousTra
     @Override
     public List<Margin> getFilteredMargins(List<BarSeries> barSeriesList, Map<String, String> tokenSymbolMap) {
         return barSeriesList.parallelStream()
-                .map(barSeries -> {
-                    String symbol = tokenSymbolMap.get(barSeries.getName());
-                    if (symbol == null) return null;
-
-                    var margin = marginService.getMarginCache().get(symbol);
-                    if (margin == null) return null;
-
-                    return matches(barSeries) ? margin : null;
-                })
+                .map(barSeries -> resolveMatchingMargin(barSeries, tokenSymbolMap))
                 .filter(Objects::nonNull)
-                .sorted(Comparator.comparing(Margin::getRequiredMargin).reversed())
+                .sorted(marginComparator())
                 .toList();
+    }
+
+    /**
+     * Default ranking by required margin descending; subclasses can override for custom ordering.
+     */
+    protected Comparator<Margin> marginComparator() {
+        return Comparator.comparing(Margin::getRequiredMargin).reversed();
+    }
+
+    private Margin resolveMatchingMargin(BarSeries barSeries, Map<String, String> tokenSymbolMap) {
+        String symbol = tokenSymbolMap.get(barSeries.getName());
+        if (symbol == null) return null;
+
+        var margin = marginService.getMarginCache().get(symbol);
+        if (margin == null) return null;
+
+        return matches(barSeries) ? margin : null;
     }
 
     protected int lastClosedIndex(BarSeries series) {

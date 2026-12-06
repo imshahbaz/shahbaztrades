@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 @RequiredArgsConstructor
-public class TradeWatchdog {
+public class TradeWatchdog implements ActiveTradeWatcher, ActiveMtfTradeWatcher {
 
     private final TargetTradeWatcher targetTradeWatcher;
     private final MtfTradeWatcher mtfTradeWatcher;
@@ -24,10 +24,12 @@ public class TradeWatchdog {
 
     // --- continuous trades: fire once on reaching target ------------------
 
+    @Override
     public void watch(ActiveTrade trade) {
         targetTradeWatcher.watch(trade);
     }
 
+    @Override
     public void unwatch(ActiveTrade trade) {
         targetTradeWatcher.unwatch(trade);
     }
@@ -42,10 +44,12 @@ public class TradeWatchdog {
         mtfTradeWatcher.watch(trade);
     }
 
+    @Override
     public void unwatchMtfTrade(ActiveMtfTrade trade) {
         mtfTradeWatcher.unwatch(trade);
     }
 
+    @Override
     public void clearMtfTrigger(ActiveMtfTrade trade) {
         mtfTradeWatcher.clearTrigger(trade);
     }

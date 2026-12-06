@@ -1,14 +1,10 @@
 package com.app.shahbaztrades.util;
 
 import com.app.shahbaztrades.components.rupeezy.RupeezyMarginParser;
-import com.app.shahbaztrades.components.trading.TargetPricePolicy;
-import com.app.shahbaztrades.model.entity.Margin;
+import com.app.shahbaztrades.components.trading.FeeAwareTargetPricePolicy;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.mongodb.core.query.Update;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -82,20 +78,20 @@ class HelperUtilSigningTest {
         // target on capital = 100, + 47.2 fixed = 147.2 -> 1.172/share
         // tax = 100 * 0.00035 = 0.035
         // raw target = 101.207 -> tick 0.01 -> 101.21
-        double target = new TargetPricePolicy().targetFor(new BigDecimal("100000"), new BigDecimal("4721.088"), 93);
+        double target = new FeeAwareTargetPricePolicy().targetFor(new BigDecimal("100000"), new BigDecimal("4721.088"), 93);
         assertEquals(4724.4, target, 1e-9);
     }
 
     @Test
     void dynamicTargetPrice_isAlwaysAboveEntry() {
         // Even a single share must clear brokerage, so the exit can never be set below the entry.
-        double target = new TargetPricePolicy().targetFor(new BigDecimal("1000"), new BigDecimal("500"), 1);
+        double target = new FeeAwareTargetPricePolicy().targetFor(new BigDecimal("1000"), new BigDecimal("500"), 1);
         assertTrue(target > 500.0);
     }
 
     @Test
     void dynamicTargetPrice_isSnappedToTheExchangeTick() {
-        double target = new TargetPricePolicy().targetFor(new BigDecimal("50000"), new BigDecimal("1234.5"), 37);
+        double target = new FeeAwareTargetPricePolicy().targetFor(new BigDecimal("50000"), new BigDecimal("1234.5"), 37);
         // Price band 1000-5000 trades in 0.10 ticks.
         assertEquals(0, Math.round(target * 100) % 10, "target must land on a valid 0.10 tick");
     }
@@ -114,41 +110,28 @@ class HelperUtilSigningTest {
     }
 
     @Test
-    void addRupeezyMargin_updatesOnlySymbolsAlreadyPresentInTheMap() {
-        Map<String, Update> updates = new HashMap<>();
-        updates.put("TCS", new Update());
-
-        RupeezyMarginParser.addRupeezyMargin(updates, html("TCS", "4.42", "Tata Consultancy")
+    void parse_extractsSymbolNameAndLeverage() {
+        var parsed = RupeezyMarginParser.parse(html("TCS", "4.42", "Tata Consultancy")
                 + html("INFY", "3.10", "Infosys"));
 
-        // TCS was requested, so it gains both fields; INFY was not in the map and must be ignored.
-        String tcs = updates.get("TCS").getUpdateObject().toString();
-        assertTrue(tcs.contains(Margin.Fields.rupeezyMargin));
-        assertTrue(tcs.contains("Tata Consultancy"));
-        assertNull(updates.get("INFY"));
+        assertEquals(2, parsed.size());
+        assertEquals("Tata Consultancy", parsed.get("TCS").name());
+        assertEquals(new BigDecimal("4.42"), parsed.get("TCS").leverage());
+        assertEquals("Infosys", parsed.get("INFY").name());
+        assertEquals(new BigDecimal("3.10"), parsed.get("INFY").leverage());
     }
 
     @Test
-    void addRupeezyMargin_skipsNonNumericLeverage() {
-        Map<String, Update> updates = new HashMap<>();
-        updates.put("TCS", new Update());
+    void parse_leavesLeverageNullWhenNonNumeric() {
+        var parsed = RupeezyMarginParser.parse(html("TCS", "\"n/a\"", "Tata Consultancy"));
 
-        RupeezyMarginParser.addRupeezyMargin(updates, html("TCS", "\"n/a\"", "Tata Consultancy"));
-
-        // The name still lands, but a junk multiplier must not be written as a BigDecimal.
-        String tcs = updates.get("TCS").getUpdateObject().toString();
-        assertTrue(tcs.contains("Tata Consultancy"));
-        assertFalse(tcs.contains(Margin.Fields.rupeezyMargin));
+        assertEquals("Tata Consultancy", parsed.get("TCS").name());
+        assertNull(parsed.get("TCS").leverage());
     }
 
     @Test
-    void addRupeezyMargin_toleratesHtmlWithNoMatches() {
-        Map<String, Update> updates = new HashMap<>();
-        updates.put("TCS", new Update());
-
-        RupeezyMarginParser.addRupeezyMargin(updates, "<html>no data here</html>");
-
-        assertTrue(updates.get("TCS").getUpdateObject().isEmpty());
+    void parse_toleratesHtmlWithNoMatches() {
+        assertTrue(RupeezyMarginParser.parse("<html>no data here</html>").isEmpty());
     }
 
     @Test

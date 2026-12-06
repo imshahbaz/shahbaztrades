@@ -3,7 +3,7 @@ package com.app.shahbaztrades.components.strategy.impl;
 import com.app.shahbaztrades.components.observer.TradeWatchdog;
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.orderrouting.OrderRoutingStrategy;
-import com.app.shahbaztrades.components.trading.TargetPricePolicy;
+import com.app.shahbaztrades.components.trading.PercentageDailyTargetPricePolicy;
 import com.app.shahbaztrades.components.trading.TradeNotifier;
 import com.app.shahbaztrades.model.dto.angelone.websocket.Ltp;
 import com.app.shahbaztrades.model.dto.market.Candle;
@@ -63,7 +63,7 @@ class DailyTradingStrategyTest {
     @BeforeEach
     void setUp() {
         targetProfit = new TargetProfitStrategy(orderProgressRepository, tradeNotifier,
-                orderRouterFactory, marketFeed, new TargetPricePolicy());
+                orderRouterFactory, marketFeed, new PercentageDailyTargetPricePolicy());
         trailingProfit = new TrailingProfitStrategy(orderProgressRepository, tradeNotifier,
                 orderRouterFactory, marketFeed, tradeWatchdog);
         lenient().when(orderRouterFactory.getRouter(BrokerType.ZERODHA)).thenReturn(orderRouter);
