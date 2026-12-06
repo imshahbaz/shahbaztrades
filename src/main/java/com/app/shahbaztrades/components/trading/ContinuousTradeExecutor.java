@@ -30,7 +30,7 @@ public class ContinuousTradeExecutor {
     private final OrderRouterFactory orderRouterFactory;
     private final TradeWatchdog tradeWatchdog;
     private final TradeNotifier tradeNotifier;
-    private final TargetPricePolicy targetPricePolicy;
+    private final ContinuousTargetPricePolicy targetPricePolicy;
 
     /**
      * Buys at market, then places the limit exit and starts watching the position.

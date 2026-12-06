@@ -353,7 +353,7 @@ class TradeCompletionFunctionalTest {
         @Bean
         ContinuousTradeExecutor continuousTradeExecutor(OrderRouterFactory orderRouterFactory,
                                                         TradeWatchdog tradeWatchdog, TradeNotifier tradeNotifier,
-                                                        TargetPricePolicy targetPricePolicy) {
+                                                        ContinuousTargetPricePolicy targetPricePolicy) {
             return new ContinuousTradeExecutor(orderRouterFactory, tradeWatchdog, tradeNotifier, targetPricePolicy);
         }
 
@@ -363,8 +363,8 @@ class TradeCompletionFunctionalTest {
         }
 
         @Bean
-        TargetPricePolicy targetPricePolicy() {
-            return new TargetPricePolicy();
+        ContinuousTargetPricePolicy targetPricePolicy() {
+            return new FeeAwareTargetPricePolicy();
         }
     }
 

@@ -2,7 +2,7 @@ package com.app.shahbaztrades.components.strategy.impl;
 
 import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
 import com.app.shahbaztrades.components.strategy.AbstractDailyTradingStrategy;
-import com.app.shahbaztrades.components.trading.TargetPricePolicy;
+import com.app.shahbaztrades.components.trading.DailyTargetPricePolicy;
 import com.app.shahbaztrades.components.trading.TradeNotifier;
 import com.app.shahbaztrades.model.dto.order.TradeOrderRequest;
 import com.app.shahbaztrades.model.entity.Order;
@@ -18,11 +18,11 @@ import org.springframework.stereotype.Component;
 public class TargetProfitStrategy extends AbstractDailyTradingStrategy {
 
     private static final String NAME = "TARGET PROFIT";
-    private final TargetPricePolicy targetPricePolicy;
+    private final DailyTargetPricePolicy targetPricePolicy;
 
     public TargetProfitStrategy(OrderProgressRepository orderProgressRepository, TradeNotifier tradeNotifier,
                                 OrderRouterFactory orderRouterFactory, MarketFeed marketFeed,
-                                TargetPricePolicy targetPricePolicy) {
+                                DailyTargetPricePolicy targetPricePolicy) {
         super(orderProgressRepository, tradeNotifier, orderRouterFactory, marketFeed);
         this.targetPricePolicy = targetPricePolicy;
     }
@@ -40,7 +40,7 @@ public class TargetProfitStrategy extends AbstractDailyTradingStrategy {
         }
 
         try {
-            var targetPrice = targetPricePolicy.targetForDailyTrading(order.getTargetPercentage(), order.getEntry().getAveragePrice());
+            var targetPrice = targetPricePolicy.targetFor(order.getTargetPercentage(), order.getEntry().getAveragePrice());
             var orderRouter = orderRouterFactory.getRouter(order.getBroker());
             var req = TradeOrderRequest.builder().symbol(order.getSymbol()).quantity(order.getQuantity()).price(targetPrice)
                     .transactionType(Constants.TRANSACTION_TYPE_SELL).orderType(Constants.ORDER_TYPE_LIMIT).build();
