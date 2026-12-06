@@ -45,11 +45,8 @@ public abstract class AbstractDailyTradingStrategy implements DailyTradingStrate
         }
 
         try {
-            Double ltp = resolveEntryLtp(order);
             var orderRouter = orderRouterFactory.getRouter(order.getBroker());
-            var req = TradeOrderRequest.builder().symbol(order.getSymbol()).quantity(order.getQuantity())
-                    .transactionType(Constants.TRANSACTION_TYPE_BUY)
-                    .price(ltp == null ? null : PriceUtil.fixToTick(ltp * PRE_MARKET_LIMIT_MULTIPLIER)).build();
+            var req = buildPreMarketRequest(order, resolveEntryLtp(order));
             var res = orderRouter.placePreMarketOrder(order.getUserId(), req);
             order.setEntry(Order.ExecutionRecord.builder().brokerOrderId(res.getOrderId()).build());
             order.setOrderStatus(OrderStatus.PLACED);
@@ -61,6 +58,15 @@ public abstract class AbstractDailyTradingStrategy implements DailyTradingStrate
         }
 
         orderProgressRepository.saveProgress(order);
+    }
+
+    private TradeOrderRequest buildPreMarketRequest(Order order, Double ltp) {
+        return TradeOrderRequest.builder()
+                .symbol(order.getSymbol())
+                .quantity(order.getQuantity())
+                .transactionType(Constants.TRANSACTION_TYPE_BUY)
+                .price(ltp == null ? null : PriceUtil.fixToTick(ltp * PRE_MARKET_LIMIT_MULTIPLIER))
+                .build();
     }
 
     @Override
