@@ -79,7 +79,17 @@ public class MarginSyncServiceImpl implements MarginSyncService {
             if (!updates.isEmpty()) {
                 try {
                     String html = rupeezyWebClient.getMtfStockListPage(Constants.DEFAULT_UA);
-                    RupeezyMarginParser.addRupeezyMargin(updates, html);
+                    RupeezyMarginParser.parse(html).forEach((symbol, parsed) -> {
+                        var update = updates.get(symbol);
+                        if (update != null) {
+                            if (parsed.name() != null) {
+                                update.set(Margin.Fields.name, parsed.name());
+                            }
+                            if (parsed.leverage() != null) {
+                                update.set(Margin.Fields.rupeezyMargin, parsed.leverage());
+                            }
+                        }
+                    });
                 } catch (Exception e) {
                     log.error("Error while updating rupeezy margins", e);
                 }

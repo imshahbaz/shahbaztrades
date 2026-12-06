@@ -1,13 +1,12 @@
 package com.app.shahbaztrades.components.rupeezy;
 
-import com.app.shahbaztrades.model.entity.Margin;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
-import org.springframework.data.mongodb.core.query.Update;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,10 +21,14 @@ public final class RupeezyMarginParser {
     private static final Pattern MARGIN_PATTERN =
             Pattern.compile("\\{\\\\\"exchange\\\\\":\\\\\"NSE_EQ\\\\\".*?\\\\\"series\\\\\":\\\\\"EQ\\\\\"}");
 
+    public record ParsedMargin(String symbol, String name, BigDecimal leverage) {
+    }
+
     /**
-     * Adds name and leverage to the pending update for each symbol already present in the map.
+     * Parses each NSE_EQ equity entry from the Rupeezy margin page HTML, keyed by trading symbol.
      */
-    public static void addRupeezyMargin(Map<String, Update> map, String html) {
+    public static Map<String, ParsedMargin> parse(String html) {
+        Map<String, ParsedMargin> result = new HashMap<>();
         Matcher matcher = MARGIN_PATTERN.matcher(html);
 
         while (matcher.find()) {
@@ -34,19 +37,19 @@ public final class RupeezyMarginParser {
                     .replace("\\u0026", "&");
 
             String symbol = extract(json, "\"symbol\":\"", "\"");
-            var update = map.get(symbol);
-            if (!StringUtils.isEmpty(symbol) && update != null) {
-                String leverage = extract(json, "\"margin_multiplier\":", ",");
-                String stockName = extract(json, "\"security_desc\":\"", "\"");
-                if (!StringUtils.isEmpty(stockName)) {
-                    update.set(Margin.Fields.name, stockName);
-                }
-
-                if (NumberUtils.isCreatable(leverage)) {
-                    update.set(Margin.Fields.rupeezyMargin, new BigDecimal(leverage));
-                }
+            if (StringUtils.isEmpty(symbol)) {
+                continue;
             }
+
+            String stockName = extract(json, "\"security_desc\":\"", "\"");
+            String leverage = extract(json, "\"margin_multiplier\":", ",");
+            result.put(symbol, new ParsedMargin(
+                    symbol,
+                    StringUtils.isEmpty(stockName) ? null : stockName,
+                    NumberUtils.isCreatable(leverage) ? new BigDecimal(leverage) : null
+            ));
         }
+        return result;
     }
 
     private static String extract(String text, String start, String end) {
