@@ -64,11 +64,13 @@ COPY pom.xml .
 RUN chmod +x mvnw
 
 # Layer 2: dependencies (re-runs only when pom.xml changes)
-RUN ./mvnw -B dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 \
+    ./mvnw -B dependency:go-offline
 
-# Layer 3: source build (no downloads)
+# Layer 3: source build (online, shares the cache mount)
 COPY src ./src
-RUN ./mvnw -B -o package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    ./mvnw -B package -DskipTests
 
 # =====================================================
 # Runtime Stage
