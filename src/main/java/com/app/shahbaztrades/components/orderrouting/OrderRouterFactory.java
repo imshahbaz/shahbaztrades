@@ -11,7 +11,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
-public class OrderRouterFactory {
+public class OrderRouterFactory implements OrderRouterProvider {
 
     private final Map<BrokerType, OrderRoutingStrategy> routerRegistry;
 
@@ -23,6 +23,7 @@ public class OrderRouterFactory {
                 ));
     }
 
+    @Override
     public OrderRoutingStrategy getRouter(BrokerType brokerType) {
         return Optional.ofNullable(routerRegistry.get(brokerType))
                 .orElseThrow(() -> new NotFoundException(
