@@ -31,7 +31,9 @@ class TradeWatchdogTest {
 
     @BeforeEach
     void setUp() {
-        watchdog = new TradeWatchdog(applicationEventPublisher);
+        var targetWatcher = new TargetTradeWatcher(applicationEventPublisher);
+        var mtfWatcher = new MtfTradeWatcher(applicationEventPublisher);
+        watchdog = new TradeWatchdog(targetWatcher, mtfWatcher, java.util.List.of(targetWatcher, mtfWatcher));
         // watch() short-circuits after 15:30 IST, so the registration tests need a live session.
         Assumptions.assumeFalse(DateUtil.isSquareOffTimeReached(),
                 "watchdog registration is disabled after square-off time");
