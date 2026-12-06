@@ -1,13 +1,13 @@
 package com.app.shahbaztrades.components.trading;
 
-import com.app.shahbaztrades.components.observer.TradeWatchdog;
-import com.app.shahbaztrades.components.orderrouting.OrderRouterFactory;
+import com.app.shahbaztrades.components.observer.ActiveMtfTradeWatcher;
+import com.app.shahbaztrades.components.orderrouting.OrderRouterProvider;
 import com.app.shahbaztrades.model.dto.order.MtfTickEvent;
 import com.app.shahbaztrades.model.dto.order.TradeOrderRequest;
 import com.app.shahbaztrades.model.entity.Order;
 import com.app.shahbaztrades.model.enums.OrderStatus;
+import com.app.shahbaztrades.util.Constants;
 import com.app.shahbaztrades.util.DateUtil;
-import com.zerodhatech.kiteconnect.utils.Constants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -16,13 +16,13 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.Objects;
+import java.util.Set;
 
 /**
  * Manages an open daily MTF position as ticks arrive: arms a protective stop once the trade is far
  * enough ahead, and squares off when the trail is breached or the session is ending.
  * <p>
- * What to do is {@link TrailingStopPolicy}'s decision; this class only carries it out. The daily
+ * What to do is {@link TrailingStopDecisionPolicy}'s decision; this class only carries it out. The daily
  * counterpart to {@link ContinuousTradeExecutor}, which places and settles continuous trades.
  */
 @Slf4j
@@ -30,13 +30,17 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DailyTradeExecutor {
 
-    private static final String BROKER_STATUS_EXECUTED = "EXECUTED";
+    private static final Set<String> TERMINAL_ORDER_STATUSES = Set.of(
+            Constants.ORDER_STATUS_COMPLETE,
+            Constants.ORDER_STATUS_REJECTED,
+            Constants.ORDER_STATUS_EXECUTED
+    );
 
     private final ApplicationEventPublisher eventPublisher;
-    private final TradeWatchdog tradeWatchdog;
-    private final OrderRouterFactory orderRouterFactory;
-    private final TrailingStopPolicy trailingStopPolicy;
-    private final TradeNotifier tradeNotifier;
+    private final ActiveMtfTradeWatcher activeMtfTradeWatcher;
+    private final OrderRouterProvider orderRouterProvider;
+    private final TrailingStopDecisionPolicy trailingStopPolicy;
+    private final DailyTradeNotifier tradeNotifier;
 
     @EventListener
     @Async("taskExecutor")
@@ -46,11 +50,15 @@ public class DailyTradeExecutor {
             if (isPositionClosed(trade.getOrder(), event.ltp())) {
                 log.info("Order squared off - stopping monitoring orderId {} symbol {}",
                         trade.getOrder().getId(), trade.getOrder().getSymbol());
-                tradeWatchdog.unwatchMtfTrade(trade);
+                activeMtfTradeWatcher.unwatchMtfTrade(trade);
             }
         } finally {
-            tradeWatchdog.clearMtfTrigger(trade);
+            activeMtfTradeWatcher.clearMtfTrigger(trade);
         }
+    }
+
+    protected boolean isMarketClosing() {
+        return DateUtil.isPastClosingGrace();
     }
 
     /**
@@ -66,8 +74,7 @@ public class DailyTradeExecutor {
         double buyPrice = order.getEntry().getAveragePrice().doubleValue();
         boolean hasNoExitOrder = !order.hasExitOrder();
 
-        var action = trailingStopPolicy.trailingAction(ltp, buyPrice,
-                hasNoExitOrder, DateUtil.isPastClosingGrace());
+        var action = trailingStopPolicy.trailingAction(ltp, buyPrice, hasNoExitOrder, isMarketClosing());
 
         return switch (action) {
             case SQUARE_OFF -> squareOff(order, hasNoExitOrder);
@@ -90,15 +97,17 @@ public class DailyTradeExecutor {
      */
     private boolean placeMarketSellOrder(Order order) {
         try {
-            var orderRouter = orderRouterFactory.getRouter(order.getBroker());
-            var req = TradeOrderRequest.builder().symbol(order.getSymbol()).quantity(order.getQuantity())
-                    .transactionType(Constants.TRANSACTION_TYPE_SELL).orderType(Constants.ORDER_TYPE_MARKET).build();
+            var orderRouter = orderRouterProvider.getRouter(order.getBroker());
+            var req = TradeOrderRequest.builder()
+                    .symbol(order.getSymbol())
+                    .quantity(order.getQuantity())
+                    .transactionType(Constants.TRANSACTION_TYPE_SELL)
+                    .orderType(Constants.ORDER_TYPE_MARKET)
+                    .build();
             orderRouter.placeMTFOrder(order.getUserId(), req);
             log.info("Successfully placed MTF sell order for user {} symbol {}", order.getUserId(), order.getSymbol());
 
-            order.setOrderStatus(OrderStatus.COMPLETED);
-            eventPublisher.publishEvent(order);
-            tradeNotifier.marketSellPlaced(order.getUserId(), order.getQuantity(), order.getSymbol());
+            markCompleted(order, order.getQuantity());
             return true;
         } catch (Exception e) {
             log.error("Failed to square off for {}", order.getSymbol(), e);
@@ -111,15 +120,13 @@ public class DailyTradeExecutor {
      */
     private boolean convertPendingExitToMarket(Order order) {
         try {
-            var orderRouter = orderRouterFactory.getRouter(order.getBroker());
+            var orderRouter = orderRouterProvider.getRouter(order.getBroker());
             var orderDetails = orderRouter.getOrderDetails(order.getUserId(), order.getExit().getBrokerOrderId());
             if (orderDetails == null) {
                 return false;
             }
 
-            if (Objects.equals(orderDetails.getStatus(), Constants.ORDER_COMPLETE)
-                    || Objects.equals(orderDetails.getStatus(), Constants.ORDER_REJECTED)
-                    || Objects.equals(orderDetails.getStatus(), BROKER_STATUS_EXECUTED)) {
+            if (isTerminalStatus(orderDetails.getStatus())) {
                 log.info("Order has been completed/rejected for user {} symbol {} order status {}",
                         order.getUserId(), order.getSymbol(), orderDetails.getStatus());
                 return true;
@@ -138,9 +145,7 @@ public class DailyTradeExecutor {
                 orderRouter.convertSLToMarket(order.getUserId(), req);
                 log.info("MTF SL order converted to market for user {} symbol {}", order.getUserId(), order.getSymbol());
 
-                order.setOrderStatus(OrderStatus.COMPLETED);
-                eventPublisher.publishEvent(order);
-                tradeNotifier.marketSellPlaced(order.getUserId(), pendingQty, order.getSymbol());
+                markCompleted(order, pendingQty);
             }
             return true;
         } catch (Exception e) {
@@ -153,13 +158,19 @@ public class DailyTradeExecutor {
     private void placeStopLossOrder(Order order, double buyPrice) {
         var sl = trailingStopPolicy.stopLossPrice(buyPrice);
         try {
-            var orderRouter = orderRouterFactory.getRouter(order.getBroker());
-            var req = TradeOrderRequest.builder().symbol(order.getSymbol()).quantity(order.getQuantity())
-                    .price(sl).triggerPrice(sl).build();
+            var orderRouter = orderRouterProvider.getRouter(order.getBroker());
+            var req = TradeOrderRequest.builder()
+                    .symbol(order.getSymbol())
+                    .quantity(order.getQuantity())
+                    .price(sl)
+                    .triggerPrice(sl)
+                    .build();
             var res = orderRouter.placeMTFStopLossOrder(order.getUserId(), req);
 
-            order.setExit(Order.ExecutionRecord.builder().brokerOrderId(res.getOrderId())
-                    .averagePrice(BigDecimal.valueOf(sl)).build());
+            order.setExit(Order.ExecutionRecord.builder()
+                    .brokerOrderId(res.getOrderId())
+                    .averagePrice(BigDecimal.valueOf(sl))
+                    .build());
             order.setOrderStatus(OrderStatus.STOP_LOSS_ACTIVE);
             eventPublisher.publishEvent(order);
             tradeNotifier.stopLossPlaced(order.getUserId(), order.getQuantity(), order.getSymbol(), sl);
@@ -168,5 +179,15 @@ public class DailyTradeExecutor {
             log.error("Failed to place stop loss order for user {} symbol {} error {}",
                     order.getUserId(), order.getSymbol(), e.getMessage());
         }
+    }
+
+    private void markCompleted(Order order, int soldQuantity) {
+        order.setOrderStatus(OrderStatus.COMPLETED);
+        eventPublisher.publishEvent(order);
+        tradeNotifier.marketSellPlaced(order.getUserId(), soldQuantity, order.getSymbol());
+    }
+
+    private boolean isTerminalStatus(String status) {
+        return status != null && TERMINAL_ORDER_STATUSES.contains(status);
     }
 }

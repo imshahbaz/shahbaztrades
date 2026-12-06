@@ -15,7 +15,7 @@ import java.util.Collections;
  */
 @RequiredArgsConstructor
 @Component
-public class TradeNotifier implements ContinuousTradeNotifier {
+public class TradeNotifier implements ContinuousTradeNotifier, DailyTradeNotifier {
 
     private final ApplicationEventPublisher eventPublisher;
 

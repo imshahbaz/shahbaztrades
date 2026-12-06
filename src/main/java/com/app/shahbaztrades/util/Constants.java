@@ -25,6 +25,9 @@ public class Constants {
     public static final String TRANSACTION_TYPE_SELL = "SELL";
     public static final String ORDER_TYPE_MARKET = "MARKET";
     public static final String ORDER_TYPE_LIMIT = "LIMIT";
+    public static final String ORDER_STATUS_COMPLETE = "COMPLETE";
+    public static final String ORDER_STATUS_REJECTED = "REJECTED";
+    public static final String ORDER_STATUS_EXECUTED = "EXECUTED";
     public static final String BEARER_PREFIX = "Bearer ";
 
     public static final String DOT = ".";
