@@ -291,7 +291,7 @@ class MiscServiceImplTest {
             // The registry keys strategies by name, so unnamed mocks would collide on null.
             when(rsi.getName()).thenReturn("RSI15MIN");
             when(macd.getName()).thenReturn("MACD15MIN");
-            return new StrategyRegistry(List.of(rsi, macd));
+            return new StrategyRegistry(List.of(rsi, macd), new com.app.shahbaztrades.components.strategy.StrategyWatchlistStore());
         }
 
         @Test
