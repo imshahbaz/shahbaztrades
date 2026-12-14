@@ -81,4 +81,11 @@ public class OrderController {
         return ResponseEntity.ok(ApiResponse.ok(null, "Trading started successfully"));
     }
 
+    @PublicEndpoint
+    @PostMapping("/v2/start-trading")
+    public ResponseEntity<ApiResponse<Void>> startTradingV2() {
+        mtfTradeEngine.startTradingV2();
+        return ResponseEntity.ok(ApiResponse.ok(null, "Trading started successfully"));
+    }
+
 }
