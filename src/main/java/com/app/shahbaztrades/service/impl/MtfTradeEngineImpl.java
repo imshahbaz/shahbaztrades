@@ -11,6 +11,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 
 @Slf4j
@@ -47,20 +49,22 @@ public class MtfTradeEngineImpl implements MtfTradeEngine {
             log.info("No Orders found for today for v2");
             return;
         }
+        var delayedExecutor = CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS, asyncTaskExecutor);
         for (var order : orders) {
-            asyncTaskExecutor.execute(() -> {
-                        try {
-                            var strategy = dailyTradingStrategyRegistry.getStrategy(order.getStrategyName());
-                            strategy.initialiseTrade(order);
-                            Thread.sleep(1000);
-                            strategy.updateTradeStatus(order);
-                            Thread.sleep(1000);
-                            strategy.startTrading(order);
-                        } catch (Exception e) {
-                            log.error("Error during execution for order {}", order.getId(), e);
-                        }
-                    }
-            );
+            CompletableFuture.supplyAsync(() -> dailyTradingStrategyRegistry.getStrategy(order.getStrategyName()), asyncTaskExecutor)
+                    .thenApply(strategy -> {
+                        strategy.initialiseTrade(order);
+                        return strategy;
+                    })
+                    .thenApplyAsync(strategy -> {
+                        strategy.updateTradeStatus(order);
+                        return strategy;
+                    }, delayedExecutor)
+                    .thenAcceptAsync(strategy -> strategy.startTrading(order), delayedExecutor)
+                    .exceptionally(e -> {
+                        log.error("Error during execution for order {}", order.getId(), e);
+                        return null;
+                    });
         }
     }
 
