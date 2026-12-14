@@ -40,6 +40,30 @@ public class MtfTradeEngineImpl implements MtfTradeEngine {
         forEachTodayOrder("Start Trading", DailyTradingStrategy::startTrading);
     }
 
+    @Override
+    public void startTradingV2() {
+        var orders = orderService.getTodayOrders();
+        if (CollectionUtils.isEmpty(orders)) {
+            log.info("No Orders found for today for v2");
+            return;
+        }
+        for (var order : orders) {
+            asyncTaskExecutor.execute(() -> {
+                        try {
+                            var strategy = dailyTradingStrategyRegistry.getStrategy(order.getStrategyName());
+                            strategy.initialiseTrade(order);
+                            Thread.sleep(1000);
+                            strategy.updateTradeStatus(order);
+                            Thread.sleep(1000);
+                            strategy.startTrading(order);
+                        } catch (Exception e) {
+                            log.error("Error during execution for order {}", order.getId(), e);
+                        }
+                    }
+            );
+        }
+    }
+
     /**
      * Runs one step of the daily run over today's orders. A failure is contained to its own order:
      * one broker rejection must not abandon everyone else's orders for the day.

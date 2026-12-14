@@ -24,4 +24,6 @@ public interface MtfTradeEngine {
      * Hands each filled order to its strategy to manage for the session.
      */
     void startTrading();
+
+    void startTradingV2();
 }
